@@ -74,9 +74,14 @@ O Claude Code e a ferramenta de IA que roda o CDROX.
    claude
    ```
 2. Na primeira vez, ele vai pedir para voce fazer login
-3. Vai abrir uma pagina no navegador — faca login com a conta que o Ivan te passou
-4. Depois de logar, volte pro terminal — ele ja vai estar conectado
-5. Digite `/exit` para sair por enquanto
+3. Vai abrir uma pagina no navegador
+4. Faca login com a **conta da CDR:**
+   - **E-mail:** academy.cdr@gmail.com
+   - **Senha:** O Ivan vai te passar pelo WhatsApp
+5. Depois de logar, volte pro terminal — ele ja vai estar conectado
+6. Digite `/exit` para sair por enquanto
+
+> **IMPORTANTE:** Essa conta e compartilhada pela equipe. Nao mude a senha e nao altere as configuracoes da conta.
 
 ---
 
