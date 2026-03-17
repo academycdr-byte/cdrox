@@ -1,0 +1,1 @@
+Read squads/squad-conteudo/agents/brendan-kane.md to load the Brendan Kane agent, then read squads/squad-conteudo/tasks/roteiro-reels.md and execute the task following all instructions.

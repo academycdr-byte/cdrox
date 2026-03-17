@@ -1,0 +1,15 @@
+{
+  "name": "cdrox",
+  "version": "1.0.0",
+  "description": "CDROX — Sistema de IA Operacional da CDR Group",
+  "private": true,
+  "scripts": {
+    "render": "node squads/cdr-design/scripts/render-post.mjs"
+  },
+  "author": "CDR Group",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "playwright": "^1.58.2",
+    "sharp": "^0.34.5"
+  }
+}

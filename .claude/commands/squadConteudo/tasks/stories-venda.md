@@ -1,0 +1,1 @@
+Read squads/squad-conteudo/agents/leandro-ladeira.md to load the Leandro Ladeira agent, then read squads/squad-conteudo/tasks/stories-venda.md and execute the task following all instructions.

@@ -1,0 +1,643 @@
+# Squad Conteudo — Criacao de Serie de Conteudo
+# Workflow para planejar e criar uma serie de conteudo recorrente com arco narrativo
+
+name: serie-conteudo
+version: "1.0"
+description: "Workflow completo para criar serie de conteudo recorrente — conceito, planejamento de episodios, scripts, escala e revisao"
+squad: squad-conteudo
+
+trigger:
+  commands: ["*serie", "*criar-serie", "*content-series"]
+  keywords: ["serie de conteudo", "conteudo recorrente", "criar serie", "quadro fixo", "formato recorrente"]
+
+# ============================================================
+# PHASE 1: CONCEITO DA SERIE
+# ============================================================
+phases:
+  - id: conceito
+    name: "Phase 1 — Conceito da Serie"
+    agent: paulo-cuenca
+    duration: "10-15 min"
+    description: |
+      Paulo Cuenca define o conceito da serie usando o Metodo da Cordilheira.
+      Uma serie e um formato recorrente com identidade propria que cria expectativa
+      na audiencia e reforca um pilar de conteudo do perfil. Cuenca mapeia o conceito
+      no funil de conteudo (FEC) e nos pilares do perfil.
+    inputs:
+      - "Perfil (pessoal ou agencia)"
+      - "Ideia inicial ou tema da serie (se o usuario tiver)"
+      - "Pilares de conteudo ativos do perfil"
+    outputs:
+      - artifact: "conceito-serie-{series-id}.md"
+        description: "Documento de conceito da serie com identidade, pilar e posicionamento"
+
+    steps:
+      - identify_profile:
+          description: "Confirmar perfil e coletar contexto"
+          elicit: true
+          questions:
+            - "Pra qual perfil? @ivanfurtado.cdr ou @cdrgroup.assessoria?"
+            - "Tem alguma ideia de tema pra serie? (ou quer que eu sugira)"
+            - "Qual formato? (Reel, Carrossel, Stories, misto)"
+            - "Frequencia desejada? (semanal, quinzenal, diaria)"
+            - "Quantos episodios planejados? (ou ate quando)"
+          on_missing: "Sugerir baseado nos pilares do perfil e formatos com melhor performance"
+          blocking: true
+
+      - map_to_cordilheira:
+          description: "Posicionar a serie dentro do Metodo da Cordilheira"
+          methodology: |
+            Cordilheira = conjunto de pilares de conteudo do perfil.
+            Cada serie habita UM pilar dominante e pode tocar pilares adjacentes.
+          analysis:
+            - "Qual pilar principal a serie reforcar?"
+            - "Como a serie se diferencia do conteudo avulso deste pilar?"
+            - "A serie cria expectativa recorrente? (audiencia espera o proximo episodio?)"
+            - "A serie tem identidade visual/verbal propria? (nome, hashtag, formato fixo)"
+
+      - define_series_concept:
+          description: "Definir conceito completo da serie"
+          deliverables:
+            name:
+              description: "Nome memoravel da serie"
+              rules: "Curto (2-4 palavras), facil de lembrar, funciona como hashtag"
+              examples: ["#CDRnaCasa", "#MeusNumeros", "#3minDeEcommerce", "#CDRExplica"]
+            tagline:
+              description: "Frase que resume a serie em 1 linha"
+              example: "Toda segunda eu abro meus numeros reais de trafego pago"
+            concept:
+              description: "Conceito em 3-5 linhas"
+              includes:
+                - "O que e a serie"
+                - "Pra quem serve"
+                - "Qual valor entrega"
+                - "Por que e recorrente (o que muda a cada episodio)"
+            pillar:
+              description: "Pilar de conteudo dominante"
+            format:
+              description: "Formato fixo (Reel, Carrossel, Stories, misto)"
+            frequency:
+              description: "Frequencia de publicacao (dia e horario fixo)"
+            hashtag:
+              description: "Hashtag propria da serie"
+            visual_identity:
+              description: "Elementos visuais recorrentes"
+              includes: ["Thumbnail padrao", "Cor destaque", "Fonte", "Abertura fixa"]
+
+      - position_in_funnel:
+          description: "Posicionar a serie no funil FEC (Fama, Engajamento, Conversao)"
+          funnel:
+            fama:
+              description: "Serie para atrair novos seguidores"
+              characteristics: "Conteudo compartilhavel, hooks fortes, temas amplos"
+              example: "Serie de mitos do e-commerce (Reels virais)"
+            engajamento:
+              description: "Serie para aprofundar relacao com audiencia existente"
+              characteristics: "Bastidores, opinioes, interacao direta"
+              example: "Serie de bastidores da operacao CDR (Stories semanais)"
+            conversao:
+              description: "Serie para converter audiencia em clientes"
+              characteristics: "Cases, resultados, provas sociais, ofertas"
+              example: "Serie de cases de clientes CDR (Carrosseis quinzenais)"
+
+      - validate_concept:
+          description: "Validar o conceito contra criterios de viabilidade"
+          checks:
+            - "Nome e memoravel e funciona como hashtag?"
+            - "Conceito e sustentavel (tem material pra 10+ episodios)?"
+            - "Formato e viavel na frequencia proposta?"
+            - "Se diferencia do conteudo avulso do mesmo pilar?"
+            - "Cria expectativa recorrente na audiencia?"
+            - "Tom alinhado com o perfil correto?"
+
+    checkpoint:
+      id: SC_SERIE_001
+      name: "Conceito Aprovado"
+      blocking: true
+      human_approval: true
+      criteria:
+        - name_defined: "Nome da serie definido"
+        - concept_clear: "Conceito em 3-5 linhas documentado"
+        - pillar_mapped: "Pilar de conteudo identificado"
+        - format_chosen: "Formato e frequencia definidos"
+        - funnel_positioned: "Posicao no funil FEC definida"
+        - sustainability: "Serie viavel para 10+ episodios"
+        - human_approved: "Usuario aprovou o conceito"
+      on_fail:
+        action: "Refinar conceito baseado no feedback do usuario"
+        max_retries: 3
+        escalation: "Pivotar para conceito alternativo mantendo mesmo pilar"
+
+    error_handling:
+      no_ideas: "Sugerir 3 conceitos baseados nos pilares de maior performance do perfil"
+      concept_too_niche: "Ampliar escopo mantendo identidade — mais episodios possiveis"
+      concept_too_broad: "Afunilar com angulo especifico — diferenciador claro"
+
+  # ============================================================
+  # PHASE 2: PLANEJAMENTO DE EPISODIOS
+  # ============================================================
+  - id: episodios
+    name: "Phase 2 — Planejamento de Episodios"
+    agent: paulo-cuenca
+    duration: "15-20 min"
+    description: |
+      Paulo Cuenca planeja os episodios da serie: temas, arcos narrativos,
+      progressao entre episodios e plano de lancamento. Define os primeiros
+      4-6 episodios em detalhe e um roadmap dos proximos.
+    inputs:
+      - artifact: "conceito-serie-{series-id}.md"
+    outputs:
+      - artifact: "episodios-serie-{series-id}.md"
+        description: "Plano de episodios com temas, arcos e cronograma"
+
+    steps:
+      - define_series_arc:
+          description: "Definir arco narrativo macro da serie"
+          structure:
+            introduction_episodes:
+              description: "Primeiros 2-3 episodios — estabelecer formato e ganhar audiencia"
+              focus: "Apresentar o conceito, gerar curiosidade, estabelecer ritmo"
+            development_episodes:
+              description: "Episodios 4-8 — aprofundar e variar"
+              focus: "Expandir temas, trazer convidados/dados, variar abordagem"
+            milestone_episodes:
+              description: "A cada 5-10 episodios — episodio especial"
+              focus: "Retrospectiva, best-of, participacao da audiencia"
+          progression: |
+            Cada episodio deve funcionar sozinho (nao depender dos anteriores)
+            mas juntos constroem uma narrativa crescente de autoridade/valor.
+
+      - plan_first_batch:
+          description: "Planejar os primeiros 4-6 episodios em detalhe"
+          per_episode:
+            - "Numero do episodio"
+            - "Titulo/tema"
+            - "Angulo/abordagem especifica"
+            - "Hook sugerido (1 frase)"
+            - "3-5 pontos chave a cobrir"
+            - "CTA do episodio"
+            - "Data de publicacao sugerida"
+            - "Dados/exemplos a incluir"
+          output: "Plano detalhado dos primeiros 4-6 episodios"
+
+      - create_episode_roadmap:
+          description: "Criar roadmap dos proximos 10-20 episodios"
+          per_episode:
+            - "Numero"
+            - "Tema em 1 frase"
+            - "Tipo (regular, especial, participacao audiencia)"
+          grouping: |
+            Agrupar em blocos tematicos de 3-4 episodios:
+            - Bloco 1: Fundamentos (ep 1-4)
+            - Bloco 2: Aprofundamento (ep 5-8)
+            - Bloco 3: Casos praticos (ep 9-12)
+            - Bloco 4: Avancado/Especial (ep 13-16)
+
+      - define_recurring_elements:
+          description: "Definir elementos que se repetem em TODOS os episodios"
+          elements:
+            opening:
+              description: "Abertura padrao (primeiros 3-5 segundos)"
+              types: ["Vinheta verbal", "Texto em tela", "Jingle", "Frase de abertura"]
+            closing:
+              description: "Encerramento padrao"
+              types: ["CTA fixo", "Teaser do proximo", "Frase de fechamento"]
+            visual_markers:
+              description: "Elementos visuais recorrentes"
+              includes: ["Numeracao do episodio", "Hashtag em tela", "Thumbnail padrao"]
+            engagement_hooks:
+              description: "Mecanismos de engajamento fixos"
+              includes: ["Pergunta recorrente", "Challenge para audiencia", "Hashtag de resposta"]
+
+      - plan_launch_strategy:
+          description: "Planejar estrategia de lancamento da serie"
+          phases:
+            teaser:
+              timing: "3-5 dias antes"
+              content: "Stories teasers, enquete 'quer ver?', preview do formato"
+            launch:
+              timing: "Dia do EP01"
+              content: "Post de lancamento + EP01 + Stories explicando o formato"
+            momentum:
+              timing: "Primeiras 3 semanas"
+              content: "Promover a serie em Stories, repostar comentarios, EP02-EP03"
+
+    checkpoint:
+      id: SC_SERIE_002
+      name: "Episodios Planejados"
+      blocking: true
+      criteria:
+        - series_arc_defined: "Arco narrativo macro definido"
+        - first_batch_detailed: "Primeiros 4-6 episodios detalhados"
+        - roadmap_created: "Roadmap de 10-20 episodios criado"
+        - recurring_elements_defined: "Abertura, encerramento e elementos visuais padronizados"
+        - launch_strategy_planned: "Estrategia de lancamento definida"
+        - episodes_sustainable: "Temas suficientes para manter a serie"
+      on_fail:
+        action: "Completar episodios ou roadmap faltantes"
+        max_retries: 2
+        escalation: "Reduzir batch inicial para 3 episodios + roadmap de 10"
+
+    error_handling:
+      not_enough_topics: "Ampliar escopo da serie ou buscar subtemas dentro do pilar"
+      episodes_too_similar: "Diversificar angulos — mesmo tema, abordagens diferentes"
+      launch_timing_conflict: "Ajustar para evitar conflito com campanhas ou datas especiais"
+
+  # ============================================================
+  # PHASE 3: SCRIPTS & COPY
+  # ============================================================
+  - id: scripts
+    name: "Phase 3 — Scripts & Copy dos Episodios"
+    agents: [brendan-kane, leandro-ladeira]
+    duration: "20-30 min"
+    description: |
+      Brendan Kane escreve os roteiros de Reels (se formato video) e
+      Leandro Ladeira escreve a copy (captions de carrosseis, textos de Stories,
+      legendas). Ambos trabalham nos primeiros 3-4 episodios do batch.
+    inputs:
+      - artifact: "conceito-serie-{series-id}.md"
+      - artifact: "episodios-serie-{series-id}.md"
+    outputs:
+      - artifact: "scripts-serie-{series-id}/"
+        description: "Pasta com scripts/copy de cada episodio"
+
+    steps:
+      - reel_scripts:
+          agent: brendan-kane
+          conditional: "format contains 'reel'"
+          description: "Escrever roteiros de Reels para os primeiros episodios"
+          per_episode:
+            hook:
+              description: "Hook dos primeiros 3 segundos"
+              options: "2 opcoes rankeadas por potencial viral"
+              format: "Texto exato da fala + instrucao visual"
+            body:
+              description: "Corpo do roteiro com beats"
+              format: |
+                [BEAT 1 — Setup] (XX segundos)
+                FALA: "..."
+                TELA: "texto em tela"
+                VISUAL: instrucao de camera/edicao
+
+                [BEAT 2 — Desenvolvimento] (XX segundos)
+                ...
+
+                [BEAT 3 — Payoff] (XX segundos)
+                ...
+            cta:
+              description: "CTA de fechamento"
+              format: "FALA + TELA + instrucao visual"
+            duration: "Target: 30-60 segundos por episodio"
+          recurring_elements:
+            - "Aplicar abertura padrao da serie em todos os scripts"
+            - "Aplicar encerramento padrao em todos os scripts"
+            - "Manter identidade verbal consistente entre episodios"
+
+      - carrossel_copy:
+          agent: leandro-ladeira
+          conditional: "format contains 'carrossel'"
+          description: "Escrever copy dos slides para os primeiros episodios"
+          per_episode:
+            slide_1:
+              description: "Capa — headline irresistivel"
+              rules: "Max 7 palavras, provocar deslizar, identidade da serie"
+            slides_body:
+              description: "Slides de conteudo (4-8 slides)"
+              rules:
+                - "1 ideia por slide"
+                - "Max 40 palavras por slide"
+                - "Frases curtas (max 15 palavras)"
+                - "Dados numericos quando possivel"
+                - "Progressao logica entre slides"
+            slide_final:
+              description: "Slide de CTA + identidade da serie"
+              includes: "CTA + hashtag da serie + numeracao do episodio"
+            caption:
+              description: "Caption do post"
+              structure: "Hook + resumo do carrossel + CTA + hashtags"
+
+      - stories_copy:
+          agent: leandro-ladeira
+          conditional: "format contains 'stories'"
+          description: "Escrever copy dos Stories para os primeiros episodios"
+          per_episode:
+            sequence:
+              description: "5-9 stories com arco narrativo"
+              per_story:
+                - "Texto principal (max 3 linhas)"
+                - "Sticker/interacao (se aplicavel)"
+                - "Instrucao visual (foto, video, fundo)"
+            opening: "Abertura padrao da serie (identidade)"
+            closing: "CTA + teaser do proximo episodio"
+
+      - write_captions:
+          agent: leandro-ladeira
+          description: "Escrever captions para todos os formatos"
+          per_episode:
+            - "Hook (primeira linha)"
+            - "Corpo da caption (valor adicional)"
+            - "CTA"
+            - "Hashtags (3-5 + hashtag da serie)"
+          tone_check: "Verificar tom correto para o perfil em cada caption"
+
+      - consistency_review:
+          description: "Revisar consistencia entre episodios"
+          checks:
+            - "Tom consistente entre todos os episodios?"
+            - "Abertura e encerramento padrao aplicados?"
+            - "Identidade visual descrita consistentemente?"
+            - "CTAs variam mas manteem objetivo?"
+            - "Hashtag da serie presente em todos?"
+            - "Progressao tematica faz sentido?"
+
+    checkpoint:
+      id: SC_SERIE_003
+      name: "Scripts Prontos"
+      blocking: true
+      criteria:
+        - all_episodes_scripted: "Primeiros 3-4 episodios com script/copy completos"
+        - hooks_written: "Hooks de todos os episodios escritos com alternativas"
+        - ctas_present: "CTAs em todos os episodios"
+        - captions_written: "Captions de todos os episodios"
+        - consistency_verified: "Consistencia entre episodios verificada"
+        - recurring_elements_applied: "Abertura e encerramento padrao em todos"
+        - tone_correct: "Tom correto para o perfil em todos os episodios"
+      on_fail:
+        action: "Completar scripts/copy faltantes"
+        max_retries: 2
+        escalation: "Entregar primeiros 2 episodios completos + briefs do restante"
+
+    error_handling:
+      scripts_inconsistent: "Padronizar baseado no EP01 como referencia"
+      tone_drifting: "Reancorar no tom do perfil a cada 2 episodios"
+      hooks_weak: "Kane gera 3 alternativas extras por episodio"
+
+  # ============================================================
+  # PHASE 4: PLANO DE ESCALA (REPURPOSING)
+  # ============================================================
+  - id: escala
+    name: "Phase 4 — Plano de Escala & Repurposing"
+    agent: gary-vaynerchuk
+    duration: "10-15 min"
+    description: |
+      Gary Vee planeja como escalar a serie: transformar cada episodio em multiplas
+      pecas de conteudo para diferentes formatos e plataformas. Aplica o modelo
+      Reverse Pyramid para maximizar output de cada episodio produzido.
+    inputs:
+      - artifact: "conceito-serie-{series-id}.md"
+      - artifact: "episodios-serie-{series-id}.md"
+      - artifact: "scripts-serie-{series-id}/"
+    outputs:
+      - artifact: "plano-escala-serie-{series-id}.md"
+        description: "Plano de repurposing com mapa de derivacoes por episodio"
+
+    steps:
+      - reverse_pyramid_mapping:
+          description: "Mapear derivacoes de cada episodio usando Reverse Pyramid"
+          methodology: |
+            Reverse Pyramid Model (Gary Vee):
+            1 episodio pilar → 5-10+ pecas de micro-conteudo
+
+            Niveis da piramide:
+            - Nivel 1 (Pilar): Episodio original completo
+            - Nivel 2 (Cortes): Trechos/destaques do episodio
+            - Nivel 3 (Derivacoes): Conteudo novo inspirado no episodio
+            - Nivel 4 (Atomizacao): Frases, dados, quotes isolados
+          per_episode:
+            nivel_2_cortes:
+              - "Trecho viral (melhor momento do episodio como Reel curto)"
+              - "Quote card (frase forte do episodio como imagem)"
+              - "Recap carrossel (resumo do episodio em slides)"
+            nivel_3_derivacoes:
+              - "Thread de Stories expandindo 1 ponto do episodio"
+              - "Post estatico com dado/metrica do episodio"
+              - "Reel de 'reacao' ao proprio conteudo (se pessoal)"
+            nivel_4_atomizacao:
+              - "Frase do episodio como texto em fundo (Instagram post)"
+              - "Dado isolado como infografico"
+              - "Pergunta do episodio como enquete de Stories"
+
+      - create_repurpose_calendar:
+          description: "Criar calendario de publicacao das derivacoes"
+          strategy: |
+            Distribuir derivacoes ao longo da semana entre episodios:
+            - Dia do episodio: Publicar episodio pilar
+            - Dia +1: Quote card ou recap nos Stories
+            - Dia +2: Trecho viral como Reel curto
+            - Dia +3-4: Derivacao (post ou carrossel complementar)
+            - Dia +5-6: Atomizacao (enquete, frase, dado)
+          rules:
+            - "Nunca publicar derivacao antes do episodio pilar"
+            - "Espacar derivacoes para nao saturar a audiencia"
+            - "Cada derivacao funciona sozinha (nao precisa ver o episodio)"
+            - "Derivacao pode linkar pro episodio completo (cross-promo)"
+
+      - cross_platform_plan:
+          description: "Planejar adaptacao para outras plataformas (se aplicavel)"
+          platforms:
+            tiktok:
+              adaptation: "Cortes mais curtos (15-30s), trends aplicaveis"
+              conditional: "Se perfil tem presenca no TikTok"
+            youtube_shorts:
+              adaptation: "Mesmo formato de Reels, thumbnail diferente"
+              conditional: "Se perfil tem canal no YouTube"
+            linkedin:
+              adaptation: "Tom mais profissional, carroseis adaptados"
+              conditional: "Se perfil pessoal/agencia tem LinkedIn"
+            twitter_x:
+              adaptation: "Thread com pontos-chave do episodio"
+              conditional: "Se tem presenca no X"
+          note: "Foco principal e Instagram — outras plataformas sao bonus"
+
+      - calculate_output_multiplier:
+          description: "Calcular multiplicador de output da serie"
+          formula: |
+            Por episodio pilar:
+            - 1 episodio original
+            - 1 trecho viral (Reel curto)
+            - 1 quote card
+            - 1 recap carrossel ou Stories
+            - 1-2 atomizacoes
+            = 5-6 pecas de conteudo por episodio
+
+            Serie de 4 ep/mes = 20-24 pecas de conteudo no mes
+          output: "Multiplicador real calculado para a serie"
+
+    checkpoint:
+      id: SC_SERIE_004
+      name: "Plano de Escala Pronto"
+      blocking: false
+      criteria:
+        - pyramid_mapped: "Derivacoes mapeadas por episodio (min 4 por ep)"
+        - calendar_created: "Calendario de derivacoes criado"
+        - multiplier_calculated: "Multiplicador de output calculado"
+        - derivacoes_autonomous: "Cada derivacao funciona sozinha"
+        - cross_platform_considered: "Outras plataformas consideradas (se aplicavel)"
+      on_fail:
+        action: "Simplificar para 3 derivacoes por episodio"
+        max_retries: 1
+        escalation: "Focar apenas no conteudo pilar, escala como fase futura"
+
+    error_handling:
+      too_many_derivations: "Limitar a 5 por episodio, priorizar por potencial viral"
+      format_not_scalable: "Adaptar derivacoes para formatos mais simples"
+      production_capacity: "Ajustar volume ao que o usuario consegue produzir"
+
+  # ============================================================
+  # PHASE 5: REVISAO & QUALITY GATE
+  # ============================================================
+  - id: revisao
+    name: "Phase 5 — Revisao Final & Quality Gate"
+    agent: squad-conteudo-chief
+    duration: "10-15 min"
+    description: |
+      Content Lab Chief faz a revisao final da serie completa: conceito, episodios,
+      scripts e plano de escala. Valida consistencia, qualidade e viabilidade.
+    inputs:
+      - artifact: "conceito-serie-{series-id}.md"
+      - artifact: "episodios-serie-{series-id}.md"
+      - artifact: "scripts-serie-{series-id}/"
+      - artifact: "plano-escala-serie-{series-id}.md"
+    outputs:
+      - artifact: "serie-completa-{series-id}.md"
+        description: "Documento consolidado da serie pronta para producao"
+      - artifact: "revisao-serie-{series-id}.md"
+        description: "Resultado da revisao com score e observacoes"
+
+    steps:
+      - concept_review:
+          description: "Validar conceito da serie"
+          checks:
+            - "Nome memoravel e funciona como hashtag?"
+            - "Conceito claro em 1 frase?"
+            - "Pilar de conteudo alinhado com perfil?"
+            - "Posicao no funil FEC coerente com objetivo?"
+            - "Sustentavel para 10+ episodios?"
+
+      - episodes_review:
+          description: "Validar episodios planejados"
+          checks:
+            - "Primeiros episodios detalhados e acionaveis?"
+            - "Roadmap de 10+ episodios planejado?"
+            - "Progressao tematica faz sentido?"
+            - "Elementos recorrentes definidos (abertura, encerramento)?"
+            - "Lancamento planejado?"
+
+      - scripts_review:
+          description: "Validar scripts/copy dos episodios"
+          checks:
+            - "Hooks irresistiveis em todos os episodios?"
+            - "CTAs presentes e variados?"
+            - "Tom correto para o perfil?"
+            - "Consistencia entre episodios?"
+            - "Captions completas com hashtags?"
+            - "Portugues revisado?"
+
+      - scale_review:
+          description: "Validar plano de escala"
+          checks:
+            - "Derivacoes mapeadas e realistas?"
+            - "Calendario de derivacoes viavel?"
+            - "Cada derivacao funciona sozinha?"
+            - "Volume de producao sustentavel?"
+
+      - final_consolidation:
+          description: "Consolidar tudo em documento final"
+          format: |
+            ## Serie: {nome}
+            **Perfil:** {perfil}
+            **Formato:** {formato}
+            **Frequencia:** {frequencia}
+            **Hashtag:** #{hashtag}
+
+            ### Conceito
+            {conceito_resumido}
+
+            ### Episodios Detalhados
+            EP01: {titulo} — {brief}
+            EP02: ...
+
+            ### Roadmap
+            EP05-EP20: {lista_resumida}
+
+            ### Plano de Escala
+            {derivacoes_por_episodio}
+            Multiplicador: {X}x
+
+            ### Estrategia de Lancamento
+            {plano_lancamento}
+
+            ### Proximos Passos
+            - [ ] Produzir EP01
+            - [ ] Preparar teasers de lancamento
+            - [ ] Publicar EP01 em {data}
+            - [ ] Monitorar metricas do EP01
+            - [ ] Produzir EP02 baseado em feedback
+
+    checkpoint:
+      id: SC_SERIE_005
+      name: "Serie Aprovada"
+      blocking: true
+      criteria:
+        - concept_valid: "Conceito aprovado e sustentavel"
+        - episodes_ready: "Primeiros 3-4 episodios com script completo"
+        - roadmap_exists: "Roadmap de 10+ episodios planejado"
+        - scale_plan_ready: "Plano de escala com derivacoes mapeadas"
+        - launch_planned: "Estrategia de lancamento definida"
+        - profile_tone_consistent: "Tom correto e consistente em todos os episodios"
+        - quality_score: ">= 80% no checklist de qualidade"
+      on_fail:
+        action: "Corrigir items falhantes por prioridade"
+        max_retries: 2
+        escalation: "Entregar serie com primeiros 2 episodios prontos + roadmap"
+
+    error_handling:
+      low_quality: "Retrabalhar episodios com score mais baixo"
+      inconsistency: "Padronizar baseado no EP01 como referencia"
+      scope_creep: "Manter foco no batch inicial, adiar extras"
+
+# ============================================================
+# QUALITY GATE FINAL
+# ============================================================
+quality_gate:
+  id: SC_SERIE_QG
+  name: "Serie Quality Gate"
+  blocking: true
+  criteria:
+    - concept_memorable: "Nome e conceito memoraveis"
+    - pillar_aligned: "Serie alinhada com pilar de conteudo do perfil"
+    - format_consistent: "Formato e identidade visual consistentes"
+    - hooks_strong: "Hooks fortes em todos os episodios"
+    - ctas_present: "CTAs em todos os episodios"
+    - tone_correct: "Tom correto para o perfil"
+    - sustainable: "Material para 10+ episodios"
+    - scalable: "Plano de repurposing viavel"
+    - launch_ready: "Estrategia de lancamento definida"
+    - ep01_publishable: "EP01 pronto para publicacao"
+
+# ============================================================
+# GLOBAL ERROR HANDLING
+# ============================================================
+error_handling:
+  global:
+    timeout_per_phase: "30 min"
+    total_timeout: "120 min"
+    on_timeout: "Salvar progresso, entregar o que esta pronto"
+    on_crash: "Recuperar do ultimo checkpoint passado"
+    on_user_disconnect: "Salvar estado completo, resumir na proxima sessao"
+
+  escalation_chain:
+    level_1: "Agente responsavel pela fase tenta resolver"
+    level_2: "Content Lab Chief media entre agentes"
+    level_3: "Simplificar (menos episodios, formato mais simples)"
+    level_4: "Entregar conceito + EP01 pronto, restante como roadmap"
+
+# ============================================================
+# OUTPUT
+# ============================================================
+output:
+  conceito: "squads/squad-conteudo/output/conceito-serie-{series-id}.md"
+  episodios: "squads/squad-conteudo/output/episodios-serie-{series-id}.md"
+  scripts: "squads/squad-conteudo/output/scripts-serie-{series-id}/"
+  plano_escala: "squads/squad-conteudo/output/plano-escala-serie-{series-id}.md"
+  serie_completa: "squads/squad-conteudo/output/serie-completa-{series-id}.md"

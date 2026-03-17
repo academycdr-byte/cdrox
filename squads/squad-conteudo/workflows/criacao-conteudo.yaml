@@ -1,0 +1,519 @@
+# Squad Conteudo — Criacao de Conteudo Individual
+# Workflow para criar uma peca de conteudo completa (copy + estrutura + revisao)
+
+name: criacao-conteudo
+version: "1.0"
+description: "Workflow completo para criar uma peca de conteudo individual — caption, roteiro de Reel, carrossel ou Stories — com briefing, estrutura, copy e revisao"
+squad: squad-conteudo
+
+trigger:
+  commands: ["*criar-conteudo", "*novo-post", "*create-content"]
+  keywords: ["criar post", "fazer caption", "escrever conteudo", "novo conteudo", "criar reel", "criar carrossel"]
+
+# ============================================================
+# PHASE 1: BRIEFING & CLASSIFICACAO
+# ============================================================
+phases:
+  - id: briefing
+    name: "Phase 1 — Briefing & Classificacao"
+    agent: squad-conteudo-chief
+    duration: "5-10 min"
+    description: |
+      Content Lab Chief coleta todas as informacoes necessarias para criar o conteudo:
+      perfil, formato, tema, objetivo e publico. Classifica o pedido e roteia para
+      os agentes corretos baseado no formato escolhido.
+    inputs:
+      - "Pedido do usuario (tema, formato, objetivo)"
+    outputs:
+      - artifact: "briefing-{content-id}.md"
+        description: "Briefing completo com todas as decisoes de contexto"
+
+    steps:
+      - identify_profile:
+          description: "Confirmar qual perfil (obrigatorio antes de qualquer output)"
+          elicit: true
+          questions:
+            - "Pra qual perfil? @ivanfurtado.cdr (pessoal) ou @cdrgroup.assessoria (agencia)?"
+          on_missing: "BLOQUEANTE — sem perfil, nao prossegue"
+          blocking: true
+
+      - collect_content_brief:
+          description: "Coletar informacoes do conteudo"
+          elicit: true
+          questions:
+            - "Qual o tema/assunto do conteudo?"
+            - "Qual o formato? (Reel, Carrossel, Post estatico, Stories)"
+            - "Qual o objetivo? (Crescer = alcance, Engajar = interacao, Vender = conversao)"
+            - "Tem alguma referencia? (post que viu, estilo, tom especifico)"
+            - "Algum dado ou metrica que quer incluir?"
+            - "CTA desejado? (DM, link na bio, comentar, compartilhar)"
+          on_missing: "Sugerir defaults baseado no perfil e tema"
+
+      - classify_content:
+          description: "Classificar o conteudo e definir rota de agentes"
+          routing_logic:
+            reel:
+              primary: brendan-kane
+              secondary: leandro-ladeira
+              reason: "Kane estrutura o formato viral, Ladeira escreve a copy/roteiro"
+            carrossel:
+              primary: leandro-ladeira
+              secondary: null
+              reason: "Ladeira domina copy de carrosseis com VTSD"
+            post_estatico:
+              primary: leandro-ladeira
+              secondary: null
+              reason: "Ladeira escreve a caption com hook e CTA"
+            stories:
+              primary: icaro-de-carvalho
+              secondary: leandro-ladeira
+              reason: "Icaro estrutura a sequencia, Ladeira refina a copy"
+            serie:
+              redirect: "workflow:serie-conteudo"
+              reason: "Series tem workflow proprio com mais fases"
+
+      - define_tone_and_constraints:
+          description: "Definir tom e restricoes baseado no perfil"
+          personal:
+            tone: "Informal, direto, provocativo, sem filtro"
+            language: "1a pessoa, giriass, linguagem coloquial"
+            constraints: "Pode ser polemico, opinioes fortes, dados na mao"
+            cta_style: "DM, comentario, compartilhar"
+          agency:
+            tone: "Consultivo, tecnico-acessivel, autoritativo"
+            language: "Nos da CDR, linguagem profissional mas acessivel"
+            constraints: "Usar paleta CDR (#A8D600, #0A0A0A), brandbook"
+            cta_style: "Agendar reuniao, preencher formulario, link na bio"
+
+    checkpoint:
+      id: SC_CREATE_001
+      name: "Briefing Completo"
+      blocking: true
+      criteria:
+        - profile_defined: "Perfil confirmado (pessoal ou agencia)"
+        - format_defined: "Formato escolhido (Reel, Carrossel, Post, Stories)"
+        - topic_defined: "Tema/assunto definido"
+        - objective_defined: "Objetivo claro (Crescer, Engajar, Vender)"
+        - tone_defined: "Tom e restricoes do perfil aplicados"
+        - route_defined: "Agentes da rota definidos"
+      on_fail:
+        action: "Coletar informacoes faltantes com perguntas diretas"
+        max_retries: 3
+        escalation: "Usar defaults do perfil e prosseguir"
+
+    error_handling:
+      ambiguous_format: "Sugerir formato baseado no tema e objetivo"
+      no_topic: "Sugerir 3 temas baseados em trending e pilares do perfil"
+      mixed_profile: "Forcar escolha de 1 perfil — nunca misturar"
+
+  # ============================================================
+  # PHASE 2: ESTRUTURA & SCRIPT
+  # ============================================================
+  - id: estrutura
+    name: "Phase 2 — Estrutura & Script"
+    agents: [brendan-kane, paulo-cuenca, icaro-de-carvalho]
+    duration: "10-15 min"
+    description: |
+      O agente estrutural (dependendo do formato) cria a estrutura do conteudo:
+      roteiro de Reel (Kane), arco narrativo de carrossel (Cuenca para narrativa),
+      ou sequencia de Stories (Icaro). Foco em ESTRUTURA, nao em copy final.
+    inputs:
+      - artifact: "briefing-{content-id}.md"
+    outputs:
+      - artifact: "estrutura-{content-id}.md"
+        description: "Estrutura do conteudo com formato, beats e flow definidos"
+
+    steps:
+      - reel_structure:
+          agent: brendan-kane
+          conditional: "format == 'reel'"
+          description: "Criar estrutura viral do Reel usando Hook Point + 4 Components"
+          methodology: "Hook Point Framework + 4 Components of Format"
+          deliverables:
+            hook:
+              description: "Primeiros 1-3 segundos — momento que impede o scroll"
+              options: "3 opcoes de hook rankeadas por potencial de retencao"
+              types:
+                - "Question hook: Pergunta provocativa que gera curiosidade"
+                - "Statement hook: Afirmacao chocante ou contra-intuitiva"
+                - "Visual hook: Acao visual que prende atencao"
+                - "Pattern interrupt: Algo inesperado que quebra o padrao"
+            body:
+              description: "Corpo do Reel — retencao e entrega de valor"
+              structure:
+                - "Beat 1: Setup (problema ou contexto)"
+                - "Beat 2: Tensao (aprofundamento ou conflito)"
+                - "Beat 3: Reveal (solucao ou insight)"
+              retention_techniques:
+                - "Open loops (gerar curiosidade ao longo do video)"
+                - "Pattern disruption (mudar ritmo a cada 3-5s)"
+                - "Visual variety (cortes, angulos, texto em tela)"
+            payoff:
+              description: "Entrega final — recompensa por assistir"
+              types: ["Insight valioso", "Dado surpreendente", "Passo acionavel"]
+            cta:
+              description: "Chamada para acao no final"
+              placement: "Ultimos 2-3 segundos + caption"
+          duration_target: "15-60 segundos (sweet spot: 30-45s)"
+          output: "Roteiro estruturado com hook + beats + CTA"
+
+      - carrossel_structure:
+          agent: paulo-cuenca
+          conditional: "format == 'carrossel' AND content_type == 'narrative'"
+          description: "Estruturar carrossel narrativo usando Cordilheira"
+          methodology: "Metodo da Cordilheira para arco narrativo em slides"
+          deliverables:
+            slide_1_cover:
+              description: "Capa — headline que faz deslizar"
+              rules: "Maximo 7 palavras, provocar curiosidade, sem spoiler"
+            slides_corpo:
+              description: "Slides de desenvolvimento (4-8 slides)"
+              structure:
+                - "Progressao logica slide a slide"
+                - "1 ideia por slide (nunca misturar)"
+                - "Visual hierarchy clara (titulo > subtitulo > corpo)"
+                - "Dados e exemplos concretos quando possivel"
+            slide_final:
+              description: "Slide de fechamento com CTA"
+              rules: "CTA claro, unico, acionavel"
+          total_slides: "6-10 slides (sweet spot: 7-8)"
+
+      - stories_structure:
+          agent: icaro-de-carvalho
+          conditional: "format == 'stories'"
+          description: "Estruturar sequencia de Stories com arco narrativo"
+          methodology: "Stories que Vendem — arco de 7 beats"
+          deliverables:
+            story_1_abertura:
+              description: "Abertura — ganchar atencao, criar contexto"
+              types: ["Enquete provocativa", "Bastidor inesperado", "Pergunta direta"]
+            stories_desenvolvimento:
+              description: "Desenvolvimento — construir tensao e interesse"
+              beats:
+                - "Contextualizacao (por que isso importa)"
+                - "Aprofundamento (dado, insight, bastidor)"
+                - "Interacao (enquete, caixinha, quiz)"
+                - "Prova social (resultado, depoimento)"
+            story_fechamento:
+              description: "Fechamento — CTA claro"
+              types: ["Swipe up/link", "DM", "Enquete de interesse"]
+            stickers_plan:
+              description: "Plano de stickers interativos"
+              options: ["Enquete", "Quiz", "Caixinha de perguntas", "Slider de emoji", "Contagem regressiva"]
+          total_stories: "5-12 stories (sweet spot: 7-9)"
+
+      - post_structure:
+          agent: leandro-ladeira
+          conditional: "format == 'post_estatico'"
+          description: "Definir estrutura da caption (hook + corpo + CTA)"
+          methodology: "VTSD (Vulnerabilidade, Transformacao, Sistema, Decisao)"
+          structure:
+            hook: "Primeira linha irresistivel — para o scroll"
+            corpo: "3-5 paragrafos curtos com valor real"
+            cta: "Chamada final clara e direta"
+          skip_to: "phase_3"
+
+    checkpoint:
+      id: SC_CREATE_002
+      name: "Estrutura Aprovada"
+      blocking: true
+      criteria:
+        - structure_complete: "Estrutura do conteudo completa (todos os beats/slides/stories)"
+        - hook_defined: "Hook definido com pelo menos 2 opcoes"
+        - cta_defined: "CTA definido e alinhado com objetivo"
+        - format_respected: "Estrutura respeita o formato escolhido"
+        - duration_adequate: "Duracao/quantidade dentro do target"
+      on_fail:
+        action: "Revisar estrutura com o agente responsavel"
+        max_retries: 2
+        escalation: "Simplificar estrutura, reduzir beats/slides"
+
+    error_handling:
+      wrong_format_agent: "Redirecionar para o agente correto do formato"
+      structure_too_complex: "Simplificar para o minimo viavel (hook + 3 beats + CTA)"
+      no_hook_ideas: "Usar banco de hooks do agente (templates provados)"
+
+  # ============================================================
+  # PHASE 3: COPY & TEXTO
+  # ============================================================
+  - id: copy
+    name: "Phase 3 — Copy & Texto Final"
+    agent: leandro-ladeira
+    duration: "10-15 min"
+    description: |
+      Leandro Ladeira escreve toda a copy do conteudo: caption, textos em tela (Reels),
+      textos de slides (carrosseis) e textos de Stories. Aplica VTSD e Light Copy
+      para maximizar conversao e engajamento.
+    inputs:
+      - artifact: "briefing-{content-id}.md"
+      - artifact: "estrutura-{content-id}.md"
+    outputs:
+      - artifact: "copy-{content-id}.md"
+        description: "Copy completa pronta para publicacao"
+
+    steps:
+      - write_hook:
+          description: "Escrever hook final (escolher entre as opcoes da estrutura)"
+          rules:
+            - "Primeira linha da caption: parar o scroll"
+            - "Maximo 1 linha (quebrar antes do 'mais')"
+            - "Provocar curiosidade, medo de perder ou identificacao"
+            - "Sem clickbait vazio — entregar o que promete"
+          techniques:
+            - "Numero + Resultado: '3 coisas que fizeram meu e-commerce faturar 200k'"
+            - "Contrarian: 'Todo mundo faz X. Eu faco Y. E o resultado e...'"
+            - "Pergunta: 'Voce sabe qual o erro #1 de quem anuncia no Meta?'"
+            - "Story opener: 'Perdi R$50k em 30 dias. Aqui ta o que aprendi.'"
+          output: "Hook final escolhido + 1 alternativa"
+
+      - write_body_copy:
+          description: "Escrever corpo da copy baseado no formato"
+          per_format:
+            reel_caption:
+              structure: |
+                - Hook (1a linha)
+                - Contexto do video (1-2 frases)
+                - Valor adicional (o que nao disse no video)
+                - CTA
+              length: "150-300 caracteres (curta e direta)"
+              includes: "Hashtags relevantes (3-5 max)"
+            reel_script:
+              structure: |
+                - Fala do hook (primeiros 3 segundos)
+                - Texto em tela por beat (sincronizado com fala)
+                - Fala do CTA (ultimos segundos)
+              format: "Roteiro com marcacao de tempo e texto em tela"
+            carrossel_slides:
+              structure: |
+                - Slide 1: Headline de capa (max 7 palavras)
+                - Slides 2-N: Titulo + corpo (max 40 palavras/slide)
+                - Slide final: CTA + resumo
+              rules:
+                - "1 ideia por slide"
+                - "Frases curtas (max 15 palavras por frase)"
+                - "Bullet points quando possivel"
+                - "Dados numericos destacados"
+            stories_copy:
+              structure: |
+                - Texto por story (max 3 linhas por story)
+                - Texto de sticker (enquete, quiz, caixinha)
+                - CTA de fechamento
+              rules:
+                - "Linguagem oral (como se estivesse falando)"
+                - "Emojis com moderacao (1-2 por story)"
+                - "Texto legivel no mobile (fonte grande)"
+            post_caption:
+              structure: |
+                - Hook (1a linha)
+                - Corpo (3-5 paragrafos curtos)
+                - CTA (ultima frase)
+              methodology: "VTSD ou Light Copy conforme contexto"
+              length: "500-1500 caracteres (medio)"
+
+      - write_cta:
+          description: "Escrever CTA alinhado com objetivo e perfil"
+          personal_ctas:
+            crescer: "Compartilha com alguem que precisa ouvir isso"
+            engajar: "Comenta aqui: voce faz X ou Y?"
+            vender: "Me manda DM 'CDR' que eu te explico"
+          agency_ctas:
+            crescer: "Salva pra consultar depois e compartilha com quem precisa"
+            engajar: "Qual desses e o seu maior desafio? Comenta aqui"
+            vender: "Quer esses resultados no seu e-commerce? Link na bio"
+
+      - write_hashtags:
+          description: "Selecionar hashtags estrategicas"
+          strategy: |
+            3-5 hashtags max (Instagram 2024+ recomenda menos):
+            - 1 hashtag de nicho (#ecommercebrasileiro, #trafegopago)
+            - 1 hashtag de tema (#marketingdigital, #vendasonline)
+            - 1 hashtag de formato (#dicasdeecommerce, #reelsecommerce)
+            - 1 hashtag de marca (#cdrgroup, #ivanfurtadocdr) — se agencia
+          rules:
+            - "Hashtags no primeiro comentario (NAO na caption)"
+            - "Variar hashtags entre posts (nao repetir set)"
+            - "Evitar hashtags com +10M de posts (muito competitivo)"
+
+      - apply_tone_check:
+          description: "Verificar que o tom esta correto para o perfil"
+          personal_check:
+            - "Linguagem informal? (giriass, 'cara', 'a parada')"
+            - "Tom provocativo/direto?"
+            - "Primeira pessoa singular?"
+            - "Sem jargoes corporativos?"
+          agency_check:
+            - "Tom consultivo/tecnico?"
+            - "Linguagem profissional mas acessivel?"
+            - "Primeira pessoa plural ('nos da CDR')?"
+            - "Mencoes a resultados e metodologia?"
+
+    checkpoint:
+      id: SC_CREATE_003
+      name: "Copy Pronta"
+      blocking: true
+      criteria:
+        - hook_written: "Hook escrito com alternativa"
+        - body_complete: "Corpo da copy completo para o formato"
+        - cta_present: "CTA claro e alinhado com objetivo"
+        - tone_correct: "Tom verificado e correto para o perfil"
+        - hashtags_selected: "Hashtags selecionadas (3-5)"
+        - length_adequate: "Tamanho da copy adequado ao formato"
+        - no_grammar_errors: "Portugues revisado, sem erros"
+      on_fail:
+        action: "Revisar copy com Ladeira, corrigir items falhantes"
+        max_retries: 2
+        escalation: "Entregar copy com marcacoes de revisao necessaria"
+
+    error_handling:
+      tone_mismatch: "Reescrever no tom correto do perfil"
+      copy_too_long: "Editar para o tamanho adequado ao formato"
+      weak_hook: "Gerar 3 novas opcoes de hook e escolher a melhor"
+      cta_unclear: "Simplificar CTA para acao unica e direta"
+
+  # ============================================================
+  # PHASE 4: REVISAO & QUALITY GATE
+  # ============================================================
+  - id: revisao
+    name: "Phase 4 — Revisao & Quality Gate"
+    agent: squad-conteudo-chief
+    duration: "5-10 min"
+    description: |
+      Content Lab Chief faz a revisao final do conteudo contra o checklist
+      de qualidade. Verifica tom, CTA, formato, perfil e entrega ao usuario
+      com opcoes de ajuste.
+    inputs:
+      - artifact: "briefing-{content-id}.md"
+      - artifact: "estrutura-{content-id}.md"
+      - artifact: "copy-{content-id}.md"
+    outputs:
+      - artifact: "conteudo-final-{content-id}.md"
+        description: "Conteudo final pronto para publicacao"
+      - artifact: "revisao-{content-id}.md"
+        description: "Resultado da revisao com score e observacoes"
+
+    steps:
+      - quality_checklist:
+          description: "Executar checklist de qualidade do conteudo"
+          checklist: "qualidade-caption-checklist.md"
+          checks:
+            content_quality:
+              - "Hook para o scroll nos primeiros 3s / primeira linha?"
+              - "Entrega valor real (informacao, entretenimento, inspiracao)?"
+              - "Copy clara e sem ambiguidade?"
+              - "Tamanho adequado ao formato?"
+              - "Portugues correto (acentuacao, concordancia)?"
+            profile_alignment:
+              - "Tom correto para o perfil? (pessoal vs agencia)"
+              - "Linguagem alinhada? (informal vs consultivo)"
+              - "CTA adequado ao perfil?"
+              - "Se agencia: paleta CDR respeitada?"
+            strategic_alignment:
+              - "Objetivo alcancado? (Crescer/Engajar/Vender)"
+              - "Pilar de conteudo correto?"
+              - "CTA presente e claro?"
+              - "Hashtags estrategicas? (3-5, nicho + tema)"
+            format_specific:
+              reel:
+                - "Hook visual/verbal nos primeiros 3s?"
+                - "Retencao planejada (open loops, pattern disruption)?"
+                - "Duracao dentro do target (15-60s)?"
+                - "Texto em tela legivel no mobile?"
+              carrossel:
+                - "Capa com headline irresistivel?"
+                - "1 ideia por slide?"
+                - "Progressao logica?"
+                - "Slide final com CTA?"
+              stories:
+                - "Abertura com gancho?"
+                - "Interacao planejada (stickers)?"
+                - "Arco narrativo com fechamento?"
+                - "CTA no ultimo story?"
+
+      - score_content:
+          description: "Calcular score de qualidade"
+          scoring:
+            - "Cada check: PASS (1) ou FAIL (0)"
+            - "Score = checks_pass / total_checks x 100"
+            - "Minimo para aprovacao: 80%"
+          thresholds:
+            excellent: ">= 95% — Publicar imediatamente"
+            good: "80-94% — Publicar com ajustes menores"
+            needs_work: "60-79% — Revisar items criticos antes de publicar"
+            fail: "< 60% — Reescrever"
+
+      - identify_improvements:
+          description: "Listar ajustes necessarios (se score < 95%)"
+          per_improvement:
+            - "Item falhante"
+            - "Sugestao de correcao"
+            - "Prioridade (alta, media, baixa)"
+          output: "Lista priorizada de ajustes"
+
+      - final_delivery:
+          description: "Entregar conteudo final ao usuario"
+          format: |
+            ## Conteudo Pronto — {formato}
+            **Perfil:** {perfil}
+            **Objetivo:** {objetivo}
+            **Score de qualidade:** {score}%
+
+            ### Conteudo:
+            {copy_completa}
+
+            ### Hashtags:
+            {hashtags}
+
+            ### Observacoes:
+            {ajustes_se_houver}
+
+            ### Proximos passos:
+            - [ ] Publicar no horario recomendado
+            - [ ] Monitorar metricas nas primeiras 2h
+            - [ ] Responder comentarios (boost de engajamento)
+
+    checkpoint:
+      id: SC_CREATE_004
+      name: "Conteudo Aprovado"
+      blocking: true
+      criteria:
+        - quality_score: ">= 80% no checklist"
+        - profile_tone_correct: "Tom correto para o perfil"
+        - cta_present: "CTA claro e acionavel"
+        - format_complete: "Todos os elementos do formato presentes"
+        - no_critical_issues: "Nenhum item critico falhando"
+      on_fail:
+        action: "Retornar ao agente responsavel para correcao"
+        max_retries: 2
+        escalation: "Entregar com notas de ajuste necessario"
+
+    error_handling:
+      low_score: "Identificar items criticos e corrigir em ordem de prioridade"
+      tone_wrong: "Reescrever nos trechos com tom incorreto"
+      missing_cta: "Adicionar CTA padrao do perfil"
+
+# ============================================================
+# GLOBAL ERROR HANDLING
+# ============================================================
+error_handling:
+  global:
+    timeout_per_phase: "20 min"
+    total_timeout: "60 min"
+    on_timeout: "Salvar progresso, entregar o que esta pronto"
+    on_crash: "Recuperar do ultimo checkpoint passado"
+    on_user_disconnect: "Salvar estado, resumir na proxima sessao"
+
+  escalation_chain:
+    level_1: "Agente responsavel pela fase tenta resolver"
+    level_2: "Content Lab Chief media entre agentes"
+    level_3: "Simplificar (formato mais simples, menos slides/stories)"
+    level_4: "Entregar briefing + estrutura para usuario finalizar manualmente"
+
+# ============================================================
+# OUTPUT
+# ============================================================
+output:
+  briefing: "squads/squad-conteudo/output/briefing-{content-id}.md"
+  estrutura: "squads/squad-conteudo/output/estrutura-{content-id}.md"
+  copy: "squads/squad-conteudo/output/copy-{content-id}.md"
+  conteudo_final: "squads/squad-conteudo/output/conteudo-final-{content-id}.md"
+  revisao: "squads/squad-conteudo/output/revisao-{content-id}.md"

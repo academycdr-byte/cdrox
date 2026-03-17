@@ -1,0 +1,15 @@
+{
+  "🥇": { "file": "1f947-medal.png", "code": "1f947", "name": "1st place medal", "desc": "gold medal with tricolor ribbon (red, white, blue), number 1 embossed, photorealistic 3D" },
+  "🏆": { "file": "1f3c6-trophy.png", "code": "1f3c6", "name": "trophy", "desc": "gold trophy cup with handles, polished metallic surface, photorealistic 3D" },
+  "🔥": { "file": "1f525-fire.png", "code": "1f525", "name": "fire", "desc": "orange-red flame with yellow core, photorealistic 3D fire" },
+  "💰": { "file": "1f4b0-money-bag.png", "code": "1f4b0", "name": "money bag", "desc": "brown/tan money bag with dollar sign, tied at top, photorealistic 3D" },
+  "📈": { "file": "1f4c8-chart-up.png", "code": "1f4c8", "name": "chart increasing", "desc": "upward trending line chart, green/blue colors, business growth" },
+  "⚡": { "file": "26a1-lightning.png", "code": "26a1", "name": "lightning", "desc": "yellow lightning bolt with orange edge, angular, photorealistic 3D" },
+  "🎯": { "file": "1f3af-target.png", "code": "1f3af", "name": "target", "desc": "archery target with red/white concentric circles and arrow in bullseye" },
+  "🚀": { "file": "1f680-rocket.png", "code": "1f680", "name": "rocket", "desc": "space rocket with red/blue stripes, flame exhaust, photorealistic 3D" },
+  "💎": { "file": "1f48e-gem.png", "code": "1f48e", "name": "gem stone", "desc": "blue faceted diamond/gem, sparkling, photorealistic 3D" },
+  "✅": { "file": "2705-check.png", "code": "2705", "name": "check mark", "desc": "green check mark in green box/circle, bold" },
+  "💪": { "file": "1f4aa-muscle.png", "code": "1f4aa", "name": "flexed biceps", "desc": "flexed arm bicep muscle, skin tone, photorealistic 3D" },
+  "⭐": { "file": "2b50-star.png", "code": "2b50", "name": "star", "desc": "five-pointed gold star, shining, photorealistic 3D" },
+  "👑": { "file": "1f451-crown.png", "code": "1f451", "name": "crown", "desc": "golden royal crown with jewels (red, blue, green gems), photorealistic 3D" }
+}

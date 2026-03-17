@@ -1,0 +1,1 @@
+Read squads/squad-conteudo/agents/alex-hormozi.md to load the Alex Hormozi agent, then read squads/squad-conteudo/tasks/escalar-conteudo.md and execute the task following all instructions.

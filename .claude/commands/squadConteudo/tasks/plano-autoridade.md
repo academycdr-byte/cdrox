@@ -1,0 +1,1 @@
+Read squads/squad-conteudo/agents/icaro-de-carvalho.md to load the Icaro de Carvalho agent, then read squads/squad-conteudo/tasks/plano-autoridade.md and execute the task following all instructions.

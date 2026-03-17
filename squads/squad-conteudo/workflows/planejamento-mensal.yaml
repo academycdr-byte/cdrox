@@ -1,0 +1,527 @@
+# Squad Conteudo — Planejamento Mensal de Conteudo
+# Workflow completo para planejar o conteudo do mes para perfil pessoal e/ou agencia
+
+name: planejamento-mensal
+version: "1.0"
+description: "Workflow completo para planejar o conteudo do mes para perfil pessoal e/ou agencia — 4 fases com quality gates"
+squad: squad-conteudo
+
+trigger:
+  commands: ["*planejar", "*planejamento-mensal", "*calendario-mensal"]
+  keywords: ["planejar conteudo", "calendario editorial", "planejamento mensal", "conteudo do mes"]
+
+# ============================================================
+# PHASE 1: DIAGNOSTICO DO MES ANTERIOR
+# ============================================================
+phases:
+  - id: diagnostico
+    name: "Phase 1 — Diagnostico do Mes Anterior"
+    agent: rafael-kiso
+    duration: "15-20 min"
+    description: |
+      Analisar performance do mes anterior usando metricas reais do perfil.
+      Identificar padroes de conteudo que funcionaram e o que falhou,
+      calculando o mix ideal de formatos baseado em dados concretos.
+    inputs:
+      - "Perfil ativo (pessoal @ivanfurtado.cdr ou agencia @cdrgroup.assessoria)"
+      - "Metricas do mes anterior (se disponiveis)"
+      - "Conteudos publicados no mes anterior"
+    outputs:
+      - artifact: "diagnostico-mensal-{month}-{profile}.md"
+        description: "Diagnostico completo com metricas, padroes e insights"
+      - artifact: "content-mix-analysis-{month}-{profile}.md"
+        description: "Analise de mix de formatos com performance por tipo"
+
+    steps:
+      - identify_profile:
+          description: "Confirmar qual perfil sera planejado"
+          elicit: true
+          questions:
+            - "Qual perfil vamos planejar? @ivanfurtado.cdr (pessoal) ou @cdrgroup.assessoria (agencia)?"
+            - "Quer planejar os dois perfis nesta sessao?"
+          on_missing: "Perguntar obrigatoriamente — sem perfil definido, nao prossegue"
+          blocking: true
+
+      - collect_metrics:
+          description: "Coletar metricas do mes anterior"
+          elicit: true
+          questions:
+            - "Taxa de engajamento media do mes passado? (curtidas + comentarios + compartilhamentos / alcance)"
+            - "Alcance medio por post?"
+            - "Quantos posts publicou no mes?"
+            - "Ganho/perda de seguidores no mes?"
+            - "Quais foram os 3 posts com mais alcance?"
+            - "Quais foram os 3 posts com menos alcance?"
+            - "Quantos Reels vs Carrosseis vs Posts estaticos?"
+          on_missing: "Estimar baseado em benchmarks do setor (e-commerce/agencia)"
+
+      - analyze_top_performers:
+          description: "Identificar top 3 conteudos e analisar POR QUE funcionaram"
+          per_content:
+            - "Formato (Reel, Carrossel, Post, Stories)"
+            - "Tema/assunto"
+            - "Hook usado (primeira linha ou primeiros 3 segundos)"
+            - "Metricas especificas (alcance, engajamento, compartilhamentos)"
+            - "Hipotese de POR QUE funcionou (formato? tema? timing? hook?)"
+          output: "Lista dos top 3 com analise de causa"
+
+      - analyze_bottom_performers:
+          description: "Identificar bottom 3 conteudos e analisar POR QUE falharam"
+          per_content:
+            - "Formato (Reel, Carrossel, Post, Stories)"
+            - "Tema/assunto"
+            - "Hook usado"
+            - "Metricas especificas"
+            - "Hipotese de POR QUE falhou (formato errado? tema sem demanda? hook fraco? horario?)"
+          output: "Lista dos bottom 3 com analise de causa"
+
+      - content_mix_performance:
+          description: "Calcular performance por formato"
+          per_format:
+            - "Reels: quantidade publicada, alcance medio, engajamento medio"
+            - "Carrosseis: quantidade, alcance medio, engajamento medio, salvamentos"
+            - "Posts estaticos: quantidade, alcance medio, engajamento medio"
+            - "Stories: frequencia, taxa de conclusao, respostas"
+          formula: |
+            Performance Score = (alcance_medio x 0.4) + (engajamento_medio x 0.4) + (salvamentos x 0.2)
+            Ordenar formatos por Performance Score
+          output: "Ranking de formatos por performance real"
+
+      - identify_patterns:
+          description: "Identificar padroes e tendencias"
+          patterns:
+            - "Melhor dia da semana para postar"
+            - "Melhor horario"
+            - "Temas com maior demanda da audiencia"
+            - "Formatos com melhor distribuicao organica"
+            - "Hashtags que geraram alcance via Explorar"
+            - "Tipo de CTA com maior conversao"
+
+    checkpoint:
+      id: SC_PLAN_001
+      name: "Diagnostico Completo"
+      blocking: true
+      criteria:
+        - profile_identified: "Perfil confirmado (pessoal ou agencia)"
+        - metrics_collected: "Metricas do mes anterior coletadas ou estimadas"
+        - top3_analyzed: "Top 3 conteudos analisados com hipotese de causa"
+        - bottom3_analyzed: "Bottom 3 conteudos analisados com hipotese de causa"
+        - format_mix_calculated: "Performance por formato calculada"
+        - patterns_identified: "Pelo menos 3 padroes identificados"
+      on_fail:
+        action: "Completar analises faltantes com dados disponiveis"
+        max_retries: 2
+        escalation: "Prosseguir com diagnostico parcial, usando benchmarks do setor"
+
+    error_handling:
+      no_metrics: "Usar benchmarks do setor: engajamento 2-4% (pessoal), 1-3% (agencia)"
+      no_previous_content: "Pular analise de performance, focar em benchmark de concorrentes"
+      incomplete_data: "Trabalhar com o que tem, notar gaps no diagnostico"
+
+  # ============================================================
+  # PHASE 2: DEFINICAO DE ESTRATEGIA
+  # ============================================================
+  - id: estrategia
+    name: "Phase 2 — Definicao de Estrategia"
+    agent: rafael-kiso
+    duration: "15-20 min"
+    description: |
+      Definir a estrategia de conteudo do mes: tema central, pilares de conteudo,
+      KPIs mensais, datas especiais e coordenacao com calendario de campanhas.
+      Rafael Kiso aplica a metodologia Unbound Marketing para conectar conteudo
+      com objetivos de negocio.
+    inputs:
+      - artifact: "diagnostico-mensal-{month}-{profile}.md"
+      - artifact: "content-mix-analysis-{month}-{profile}.md"
+    outputs:
+      - artifact: "estrategia-mensal-{month}-{profile}.md"
+        description: "Documento de estrategia com tema, pilares, KPIs e datas especiais"
+
+    steps:
+      - define_monthly_theme:
+          description: "Definir tema central do mes"
+          elicit: true
+          questions:
+            - "Tem algum lancamento ou campanha prevista para o mes?"
+            - "Algum evento ou data especial relevante?"
+            - "Algum tema que quer explorar especificamente?"
+            - "Meta Ads: tem campanhas rodando que o conteudo organico deve complementar?"
+          considerations:
+            - "Sazonalidade (Black Friday, Natal, Dia das Maes, etc.)"
+            - "Campanhas de trafego pago ativas (coordenar com Meta Ads squad)"
+            - "Momento do mercado (tendencias, noticias do setor)"
+            - "Etapa do funil do perfil (crescimento vs conversao vs retencao)"
+
+      - review_content_pillars:
+          description: "Revisar e ajustar pilares de conteudo"
+          personal_profile:
+            pillars:
+              - "Bastidores do negocio (CDR Group, rotina, decisoes)"
+              - "Educacao em e-commerce (metricas, estrategias, cases)"
+              - "Lifestyle empreendedor (familia, valores, aprendizados)"
+              - "Canal de aquisicao CDR (ofertas, resultados, provas sociais)"
+          agency_profile:
+            pillars:
+              - "Cases de sucesso e resultados (ROAS, faturamento)"
+              - "Educacao de mercado (trafego, CRO, Meta Ads)"
+              - "Metodologia CDR (processos, frameworks, diferenciais)"
+              - "Bastidores da operacao (time, cultura, dia-a-dia)"
+          adjustment: "Baseado no diagnostico, ajustar peso de cada pilar"
+
+      - set_monthly_kpis:
+          description: "Definir KPIs mensais baseados no diagnostico"
+          kpis:
+            - "Taxa de engajamento alvo (%)"
+            - "Alcance medio por post (target)"
+            - "Crescimento de seguidores (target absoluto)"
+            - "Salvamentos por post (target)"
+            - "Compartilhamentos por post (target)"
+            - "Stories: taxa de conclusao alvo (%)"
+          formula: |
+            Target = performance_mes_anterior * (1 + crescimento_desejado)
+            Crescimento padrao: 10-15% sobre mes anterior
+            Se mes anterior foi ruim: manter ou +5%
+            Se mes anterior foi bom: +10-20%
+
+      - identify_special_dates:
+          description: "Mapear datas especiais e campanhas do mes"
+          categories:
+            - "Datas comemorativas (feriados, datas comerciais)"
+            - "Eventos do setor (conferencias, lancamentos)"
+            - "Campanhas de trafego pago previstas"
+            - "Lancamentos de produto/servico"
+            - "Datas pessoais (aniversarios, marcos — se perfil pessoal)"
+          output: "Lista de datas com tipo de conteudo sugerido para cada"
+
+      - coordinate_with_paid:
+          description: "Coordenar conteudo organico com calendario de trafego pago"
+          integration:
+            - "Campanhas de Meta Ads ativas — criar conteudo organico complementar"
+            - "Periodos de escala — aumentar frequencia de conteudo organico"
+            - "Lancamentos — alinhar narrativa organica com anuncios"
+            - "Remarking content — criar conteudo que alimenta lookalike"
+          conditional: "Se Meta Ads squad ativo, consultar calendario de campanhas"
+
+      - define_format_mix:
+          description: "Definir mix ideal de formatos para o mes"
+          based_on: "diagnostico-mensal (performance por formato)"
+          default_mix:
+            personal:
+              reels: "40-50% (alcance e discovery)"
+              carrosseis: "25-30% (educacao e salvamentos)"
+              stories: "diario (engajamento e vendas)"
+              posts_estaticos: "10-15% (posicionamento)"
+            agency:
+              carrosseis: "35-40% (educacao e cases)"
+              reels: "30-35% (alcance e humanizacao)"
+              stories: "3-5x/semana (bastidores e interacao)"
+              posts_estaticos: "15-20% (metricas e resultados)"
+          adjustment: "Ajustar baseado nos dados do diagnostico (Phase 1)"
+
+    checkpoint:
+      id: SC_PLAN_002
+      name: "Estrategia Definida"
+      blocking: true
+      criteria:
+        - theme_defined: "Tema central do mes definido"
+        - pillars_reviewed: "Pilares de conteudo revisados e com pesos ajustados"
+        - kpis_set: "KPIs mensais definidos com targets numericos"
+        - special_dates_mapped: "Datas especiais mapeadas"
+        - format_mix_defined: "Mix de formatos definido com porcentagens"
+        - paid_coordination: "Coordenacao com trafego pago considerada"
+      on_fail:
+        action: "Completar items estrategicos faltantes"
+        max_retries: 2
+        escalation: "Usar defaults de mix e KPIs padrao do setor"
+
+    error_handling:
+      no_campaign_info: "Planejar conteudo independente de trafego pago"
+      unclear_theme: "Sugerir 3 temas baseados no momento do mercado e perfil"
+      kpi_unrealistic: "Recalibrar baseado em benchmarks do setor e historico"
+
+  # ============================================================
+  # PHASE 3: ARQUITETURA NARRATIVA
+  # ============================================================
+  - id: narrativa
+    name: "Phase 3 — Arquitetura Narrativa"
+    agent: paulo-cuenca
+    duration: "15-20 min"
+    description: |
+      Paulo Cuenca estrutura a narrativa do mes usando o Metodo da Cordilheira.
+      Mapeia o tema central nos pilares, define arcos narrativos semanais,
+      planeja series de conteudo e distribui a proporcao Crescer/Engajar/Vender.
+    inputs:
+      - artifact: "diagnostico-mensal-{month}-{profile}.md"
+      - artifact: "estrategia-mensal-{month}-{profile}.md"
+    outputs:
+      - artifact: "narrativa-mensal-{month}-{profile}.md"
+        description: "Arquitetura narrativa com arcos semanais e distribuicao de objetivos"
+
+    steps:
+      - map_theme_to_pillars:
+          description: "Mapear tema central do mes nos pilares de conteudo (Cordilheira)"
+          methodology: "Metodo da Cordilheira — cada pilar e um pico, o tema central e a cordilheira"
+          per_pillar:
+            - "Como este pilar se conecta ao tema central?"
+            - "Qual angulo/abordagem para este pilar neste mes?"
+            - "Qual formato mais adequado? (baseado no mix definido)"
+            - "Quantos conteudos deste pilar no mes?"
+          output: "Mapa pillar-tema com angulos e quantidades"
+
+      - define_weekly_arcs:
+          description: "Definir arcos narrativos semanais"
+          structure:
+            week_1:
+              name: "Semana de Abertura"
+              focus: "Introduzir o tema do mes, gerar curiosidade"
+              content_types: "Reel de impacto + carrossel educativo + Stories de bastidores"
+            week_2:
+              name: "Semana de Aprofundamento"
+              focus: "Aprofundar no tema, mostrar autoridade"
+              content_types: "Carroseis detalhados + Reels com dados + Stories com caixinha"
+            week_3:
+              name: "Semana de Engajamento"
+              focus: "Provocar debate, gerar compartilhamentos"
+              content_types: "Reel polemico + carrossel de mitos + Stories com enquete"
+            week_4:
+              name: "Semana de Conversao"
+              focus: "Fechar com CTA forte, gerar acao"
+              content_types: "Reel de caso + carrossel de resultado + Stories de venda"
+          customization: "Ajustar arcos baseado em campanhas e datas especiais do mes"
+
+      - plan_content_series:
+          description: "Planejar series de conteudo recorrente (se aplicavel)"
+          evaluation:
+            - "Existe serie ativa do mes anterior? Continuar ou encerrar?"
+            - "O tema do mes justifica uma serie nova?"
+            - "Frequencia ideal da serie? (semanal, quinzenal)"
+          per_series:
+            - "Nome da serie"
+            - "Conceito em 1 frase"
+            - "Numero de episodios no mes"
+            - "Formato (Reel, Carrossel, misto)"
+            - "Dia/horario fixo de publicacao"
+            - "Hashtag da serie"
+
+      - define_cev_distribution:
+          description: "Definir distribuicao Crescer/Engajar/Vender"
+          framework: |
+            Crescer (Discovery — novos seguidores):
+            - Reels virais, conteudo compartilhavel, hooks fortes
+            - Target: 40-50% do conteudo
+
+            Engajar (Relationship — audiencia existente):
+            - Stories, enquetes, caixinhas, bastidores, opinioes
+            - Target: 30-40% do conteudo
+
+            Vender (Conversion — gerar acao):
+            - CTAs diretos, ofertas, provas sociais, cases
+            - Target: 15-25% do conteudo
+          adjustment: |
+            Ajustar baseado no momento do perfil:
+            - Perfil novo/crescendo: 60% Crescer, 25% Engajar, 15% Vender
+            - Perfil maduro: 35% Crescer, 35% Engajar, 30% Vender
+            - Pre-lancamento: 30% Crescer, 30% Engajar, 40% Vender
+
+      - validate_narrative_coherence:
+          description: "Validar que a narrativa do mes e coerente"
+          checks:
+            - "Tema central presente em todas as semanas?"
+            - "Arcos semanais progridem logicamente?"
+            - "Mix Crescer/Engajar/Vender esta equilibrado?"
+            - "Series de conteudo se encaixam no calendario?"
+            - "Tom correto para o perfil? (provocativo vs consultivo)"
+            - "Datas especiais estao contempladas nos arcos?"
+
+    checkpoint:
+      id: SC_PLAN_003
+      name: "Narrativa Aprovada"
+      blocking: true
+      human_approval: true
+      criteria:
+        - pillars_mapped: "Pilares mapeados ao tema central"
+        - weekly_arcs_defined: "4 arcos semanais definidos com foco e formatos"
+        - cev_distributed: "Distribuicao Crescer/Engajar/Vender definida"
+        - series_planned: "Series de conteudo planejadas (se aplicavel)"
+        - narrative_coherent: "Narrativa validada como coerente"
+        - human_approved: "Usuario aprovou a arquitetura narrativa"
+      on_fail:
+        action: "Ajustar narrativa baseado no feedback do usuario"
+        max_retries: 3
+        escalation: "Simplificar arcos semanais e focar em 2 pilares principais"
+
+    error_handling:
+      narrative_too_complex: "Simplificar para 2 pilares principais + 1 serie"
+      human_rejects: "Refazer com novo angulo, mantendo dados do diagnostico"
+      pillar_mismatch: "Realinhar pilares com estrategia definida na Phase 2"
+
+  # ============================================================
+  # PHASE 4: MONTAGEM DO CALENDARIO
+  # ============================================================
+  - id: calendario
+    name: "Phase 4 — Montagem do Calendario"
+    agent: rafael-kiso
+    duration: "20-30 min"
+    description: |
+      Montar o calendario editorial dia a dia com formato, tema, brief de cada post
+      e horarios de publicacao. Rafael Kiso consolida toda a estrategia e narrativa
+      em um calendario acionavel.
+    inputs:
+      - artifact: "diagnostico-mensal-{month}-{profile}.md"
+      - artifact: "estrategia-mensal-{month}-{profile}.md"
+      - artifact: "narrativa-mensal-{month}-{profile}.md"
+    outputs:
+      - artifact: "calendario-editorial-{month}-{profile}.md"
+        description: "Calendario dia a dia com formato, tema, brief e horario"
+    template: "calendario-editorial-tmpl.md"
+
+    steps:
+      - define_posting_frequency:
+          description: "Definir frequencia de postagens no feed e Stories"
+          defaults:
+            personal:
+              feed: "4-5 posts/semana"
+              stories: "diario (3-7 stories/dia)"
+              lives: "1-2x/mes (opcional)"
+            agency:
+              feed: "3-4 posts/semana"
+              stories: "3-5x/semana (3-5 stories/dia)"
+              lives: "1x/mes (opcional)"
+          adjustment: "Ajustar baseado no historico e capacidade de producao"
+
+      - assign_format_per_day:
+          description: "Distribuir formatos ao longo da semana"
+          strategy: |
+            Evitar repeticao de formato consecutivo
+            Reels nos dias de maior alcance (dados do diagnostico)
+            Carrosseis nos dias de maior engajamento
+            Posts estaticos como complemento
+          per_day:
+            - "Dia da semana"
+            - "Formato (Reel, Carrossel, Post estatico, Stories-only)"
+            - "Pilar de conteudo"
+            - "Objetivo (Crescer, Engajar, Vender)"
+
+      - write_topic_briefs:
+          description: "Escrever brief de cada post (1-2 frases descrevendo o conteudo)"
+          per_post:
+            - "Data de publicacao"
+            - "Formato"
+            - "Pilar"
+            - "Objetivo (C/E/V)"
+            - "Tema/topico em 1 frase"
+            - "Angulo/abordagem"
+            - "Referencia de hook (se Reel)"
+            - "Observacoes especiais (data comemorativa, campanha, serie)"
+
+      - set_posting_times:
+          description: "Definir horarios de publicacao por dia"
+          strategy: |
+            Baseado em dados do diagnostico (melhores horarios):
+            - Feed: horario de pico da audiencia
+            - Stories: distribuir ao longo do dia (manha, tarde, noite)
+            - Reels: publicar no horario de maior alcance
+          defaults:
+            personal: "Feed 18h-20h | Stories 8h, 12h, 18h, 21h"
+            agency: "Feed 10h-12h ou 17h-19h | Stories 9h, 14h, 18h"
+
+      - add_stories_plan:
+          description: "Planejar conteudo de Stories por dia/semana"
+          per_day:
+            - "Tipo (bastidores, enquete, caixinha, produto, conteudo rapido)"
+            - "Quantidade (3-7 stories)"
+            - "Interacao planejada (sticker, enquete, quiz)"
+            - "Vinculacao com post do feed (se aplicavel)"
+          weekly_rituals:
+            - "Segunda: bastidores da semana que comeca"
+            - "Quarta: caixinha de perguntas"
+            - "Sexta: resultado da semana ou reflexao"
+
+      - generate_calendar_document:
+          description: "Gerar documento do calendario no template padrao"
+          format: |
+            ## Calendario Editorial — {Mes}/{Ano}
+            **Perfil:** {perfil}
+            **Tema central:** {tema}
+            **Frequencia:** {frequencia}
+
+            ### Semana 1 — {arco}
+            | Data | Formato | Pilar | Obj | Brief | Horario |
+            |------|---------|-------|-----|-------|---------|
+            | DD/MM | Reel | ... | C | ... | 18h |
+
+            ### Semana 2 — {arco}
+            ...
+
+    checkpoint:
+      id: SC_PLAN_004
+      name: "Calendario Completo"
+      blocking: true
+      criteria:
+        - all_days_filled: "Todos os dias com post planejado tem formato e brief"
+        - format_mix_respected: "Mix de formatos respeita o definido na estrategia"
+        - cev_balanced: "Distribuicao Crescer/Engajar/Vender equilibrada"
+        - special_dates_included: "Datas especiais contempladas no calendario"
+        - posting_times_set: "Horarios de publicacao definidos"
+        - stories_planned: "Plano de Stories por semana definido"
+        - series_scheduled: "Series de conteudo agendadas nos dias corretos"
+        - briefs_complete: "Todos os briefs tem tema e angulo definidos"
+      on_fail:
+        action: "Completar dias/briefs faltantes"
+        max_retries: 2
+        escalation: "Entregar calendario com dias faltantes marcados como [A DEFINIR]"
+
+    error_handling:
+      too_many_posts: "Reduzir frequencia mantendo qualidade"
+      brief_too_vague: "Detalhar brief com hook sugerido e referencia"
+      schedule_conflict: "Ajustar datas conflitantes com campanhas pagas"
+
+# ============================================================
+# QUALITY GATE FINAL
+# ============================================================
+quality_gate:
+  id: SC_PLAN_QG
+  name: "Calendario Quality Gate"
+  checklist: "calendario-checklist.md"
+  blocking: true
+  criteria:
+    - profile_correct: "Tom e conteudo adequados ao perfil (pessoal vs agencia)"
+    - strategy_aligned: "Calendario alinhado com estrategia e KPIs definidos"
+    - narrative_coherent: "Arcos semanais coerentes com tema central"
+    - format_mix_valid: "Mix de formatos dentro das porcentagens definidas"
+    - cev_balanced: "Crescer/Engajar/Vender bem distribuidos"
+    - all_posts_briefed: "Todos os posts com brief acionavel"
+    - cta_every_post: "Todo post tem CTA definido ou sugerido"
+    - series_consistent: "Series com frequencia e formato consistentes"
+    - stories_planned: "Plano de Stories complementa o feed"
+    - special_dates_covered: "Datas especiais nao esquecidas"
+  on_fail:
+    action: "Revisar items falhantes e corrigir"
+    max_retries: 2
+    escalation: "Entregar calendario com notas de ajuste"
+
+# ============================================================
+# GLOBAL ERROR HANDLING
+# ============================================================
+error_handling:
+  global:
+    timeout_per_phase: "30 min"
+    total_timeout: "120 min"
+    on_timeout: "Salvar progresso, entregar o que esta pronto"
+    on_crash: "Recuperar do ultimo checkpoint passado"
+    on_user_disconnect: "Salvar estado completo, resumir na proxima sessao"
+
+  escalation_chain:
+    level_1: "Agente responsavel pela fase tenta resolver"
+    level_2: "Content Lab Chief media entre agentes"
+    level_3: "Simplificar (reduzir frequencia, menos formatos, focar em 2 pilares)"
+    level_4: "Entregar calendario parcial (2 semanas) com template para completar"
+
+# ============================================================
+# OUTPUT
+# ============================================================
+output:
+  diagnostico: "squads/squad-conteudo/output/diagnostico-mensal-{month}-{profile}.md"
+  estrategia: "squads/squad-conteudo/output/estrategia-mensal-{month}-{profile}.md"
+  narrativa: "squads/squad-conteudo/output/narrativa-mensal-{month}-{profile}.md"
+  calendario: "squads/squad-conteudo/output/calendario-editorial-{month}-{profile}.md"

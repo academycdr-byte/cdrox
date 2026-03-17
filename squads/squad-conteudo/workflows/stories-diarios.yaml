@@ -1,0 +1,1048 @@
+# ============================================================
+# Squad Conteudo — Workflow: Stories Diarios
+# ============================================================
+# Workflow interativo para criar Stories prontos pra postar
+# em ambos os perfis (@ivanfurtado.cdr e @cdrgroup.assessoria).
+# Funciona por elicitacao: faz perguntas, entende o contexto,
+# e entrega Stories completos com roteiro, midia, copy e CTA.
+# ============================================================
+
+name: stories-diarios
+version: "2.0"
+id: wf-stories-diarios
+squad: squad-conteudo
+duration: "15-30 minutos por execucao"
+
+description: |
+  Workflow interativo para criacao de Stories do Instagram para ambos os perfis
+  (@ivanfurtado.cdr e @cdrgroup.assessoria). Funciona por elicitacao: faz perguntas
+  sobre o contexto do dia, sugere temas baseados na cadencia semanal, e entrega
+  Stories completos com roteiro, tipo de midia, copy, interacao e CTA.
+
+  3 modos de uso:
+  1. Plano do dia — sugere Stories baseado no dia da semana e cadencia
+  2. Refinar ideia — transforma uma ideia solta em Stories prontos pra postar
+  3. Sequencia tematica — cria batch tematico ou sequencia de venda (IPVA)
+
+  Output por Story: tipo de midia (video/foto/texto), roteiro exato (bullets pra video,
+  copy pra texto, direcao pra foto), elemento de interacao, CTA e dica de execucao.
+
+trigger:
+  commands: ["*criar-stories", "*stories", "*story"]
+  keywords: ["stories", "criar stories", "stories hoje", "o que postar nos stories", "ideia de stories"]
+
+# ============================================================
+# CONFIGURACAO GLOBAL
+# ============================================================
+config:
+  profiles:
+    personal:
+      handle: "@ivanfurtado.cdr"
+      tone: "informal, direto, provocativo, sem filtro"
+      language: "1a pessoa, girias, coloquial"
+      palette: "fundo escuro qualquer, texto branco, sem regra de cor fixa"
+    agency:
+      handle: "@cdrgroup.assessoria"
+      tone: "consultivo, tecnico-acessivel, autoritativo"
+      language: "nos da CDR, profissional mas acessivel"
+      palette: "#0A0A0A fundo, #A8D600 verde, #FFFFFF texto"
+  defaults:
+    stories_dia_normal: 5
+    stories_sequencia_venda: 12
+    interacao_minima: "50%"
+    video_duracao_max: "15s por Story"
+    formato: "vertical 9:16 (1080x1920)"
+  dm_keywords: ["DIAGNOSTICO", "RESULTADO", "CDR", "CHECKLIST", "MARGEM", "DASHBOARD", "ESCALAR"]
+
+# ============================================================
+# BEST FOR — Quando usar este workflow
+# ============================================================
+best_for:
+  - "Criar Stories do dia a dia pra @ivanfurtado.cdr e/ou @cdrgroup.assessoria"
+  - "Transformar uma ideia solta em sequencia de Stories pronta pra postar"
+  - "Montar sequencia de Stories de venda com framework IPVA"
+  - "Planejar Stories da semana coordenados com o feed"
+  - "Gerar ideias de Stories quando nao sabe o que postar"
+
+decision_matrix_fit:
+  use_this_workflow_when:
+    - "Quer criar Stories (nao post de feed, nao Reel, nao carrossel)"
+    - "Precisa de roteiro pronto pra executar sem pensar"
+    - "Quer coordenar Stories com o post do feed do dia"
+    - "Precisa de sequencia de venda via Stories"
+  use_other_when:
+    stories_venda_only: "Se quer APENAS sequencia de venda → task stories-venda.md"
+    feed_post: "Se quer criar post de feed → workflow criacao-conteudo.yaml"
+    calendario: "Se quer planejar o mes inteiro → workflow planejamento-mensal.yaml"
+    serie: "Se quer criar serie recorrente → workflow serie-conteudo.yaml"
+
+# ============================================================
+# CLONE COMBINATIONS — Agentes por funcao
+# ============================================================
+clone_combinations:
+  estrategia_e_cadencia:
+    agent: rafael-kiso
+    tier: 0
+    role: "Define tema do dia, aplica cadencia semanal, sugere formato e interacao"
+  hooks_e_atencao:
+    agent: brendan-kane
+    tier: 1
+    role: "Cria hooks pro primeiro Story (parar o scroll), define abertura forte"
+  copy_e_cta:
+    agent: leandro-ladeira
+    tier: 1
+    role: "Escreve copy de cada Story, textos na tela, CTAs com DM keyword"
+  narrativa_visual:
+    agent: paulo-cuenca
+    tier: 1
+    role: "Estrutura narrativa da sequencia, direcao visual, transicoes"
+  venda_persuasiva:
+    agent: icaro-de-carvalho
+    tier: 2
+    role: "Framework IPVA pra sequencias de venda, arco persuasivo"
+
+# ============================================================
+# INLINE STRUCTURE: Cadencia Semanal (CDR Strategy)
+# ============================================================
+# Temas padrao por dia da semana, por perfil.
+# Aplicado automaticamente no Phase 2 quando modo = plano-do-dia.
+# ============================================================
+cadencia_semanal:
+  segunda:
+    ivan:
+      tema: "Bastidores — inicio da semana"
+      sugestoes:
+        - "Rotina de segunda: o que ta na agenda"
+        - "Meta da semana (pessoal ou CDR)"
+        - "Reflexao sobre a semana passada"
+        - "Mostrar o escritorio/setup de trabalho"
+      interacao: "Enquete (Voce tambem comeca a semana assim? Sim/Nao)"
+      tom: "Motivado, energetico, mostrando acao"
+      formato_ideal: "Video-selfie (camera frontal, lo-fi)"
+    cdr:
+      tema: "Bastidores CDR — ritual de segunda"
+      sugestoes:
+        - "Equipe revisando contas dos clientes"
+        - "Dashboard de segunda (metricas da semana anterior)"
+        - "Reuniao de alinhamento — o que vamos focar"
+        - "Print de resultado da semana passada"
+      interacao: "Enquete (Voce revisa suas campanhas toda segunda? Sim/Nao)"
+      tom: "Profissional, organizado, mostrando processo"
+      formato_ideal: "Foto ou print de dashboard + texto"
+
+  terca:
+    ivan:
+      tema: "Opiniao forte / hot take"
+      sugestoes:
+        - "Algo que viu no mercado e discorda"
+        - "Conselho contraintuitivo sobre e-commerce"
+        - "Desafiar crenca comum do nicho de trafego"
+        - "Reagir a um post/video de outro perfil"
+      interacao: "Enquete polemica (Concordo/Discordo) ou Caixinha de pergunta"
+      tom: "Provocativo, confiante, sem medo de se posicionar"
+      formato_ideal: "Video-selfie falando direto pra camera"
+    cdr:
+      tema: "Dica rapida / micro-educacao"
+      sugestoes:
+        - "1 metrica que voce deveria olhar todo dia"
+        - "Erro comum que vemos em 80% das contas"
+        - "Quiz: ROAS 4x significa lucro de quanto?"
+        - "Diferenca entre CBO e ABO em 3 Stories"
+      interacao: "Quiz (3 opcoes com resposta certa)"
+      tom: "Didatico, preciso, com dado real"
+      formato_ideal: "Texto em fundo escuro + quiz interativo"
+
+  quarta:
+    ivan:
+      tema: "Storytelling — experiencia pessoal"
+      sugestoes:
+        - "Algo que aprendeu essa semana na CDR"
+        - "Erro que cometeu e a licao que tirou"
+        - "Historia de bastidores de um resultado de cliente"
+        - "Momento vulneravel (perda, duvida, desafio)"
+      interacao: "Slider emoji (de 0 a 10, ja passou por isso?)"
+      tom: "Vulneravel, humano, storytelling"
+      formato_ideal: "Video-selfie (tom mais intimista)"
+    cdr:
+      tema: "Case rapido / resultado de cliente"
+      sugestoes:
+        - "Print de dashboard com resultado semanal"
+        - "Antes/depois de uma conta (anonimizada)"
+        - "Depoimento de cliente (se tiver autorizacao)"
+        - "Numero impactante da semana"
+      interacao: "Slider emoji (de 0 a 10, como ta o ROAS da sua loja?)"
+      tom: "Factual, orgulhoso, dados falando por si"
+      formato_ideal: "Print/screenshot + texto sobreposto"
+
+  quinta:
+    ivan:
+      tema: "Conteudo espontaneo / responder DMs"
+      sugestoes:
+        - "Responder perguntas que recebeu por DM"
+        - "Reagir a uma trend do mercado digital"
+        - "Mostrar algo que ta fazendo no momento"
+        - "Behind the scenes de gravacao de conteudo"
+      interacao: "Caixinha de pergunta (manda sua duvida que eu respondo)"
+      tom: "Espontaneo, casual, como se tivesse conversando"
+      formato_ideal: "Video-selfie ou foto do momento"
+    cdr:
+      tema: "Opiniao de mercado + caixinha"
+      sugestoes:
+        - "Tendencia que estamos vendo nas contas de clientes"
+        - "O que mudou no Meta Ads essa semana"
+        - "Previsao ou analise de algo relevante"
+        - "Responder duvida tecnica que receberam"
+      interacao: "Caixinha (manda sua duvida sobre trafego pago que a gente responde)"
+      tom: "Analitico, acessivel, autoridade tecnica"
+      formato_ideal: "Texto em fundo escuro ou video com dados na tela"
+
+  sexta:
+    ivan:
+      tema: "Bastidores + CTA de fim de semana"
+      sugestoes:
+        - "Resumo da semana (o que fez, o que aprendeu)"
+        - "Algo pessoal pro fim de semana (familia, filho, lazer)"
+        - "CTA leve (DM pra conversar, link, ou so engajamento)"
+        - "Celebrar uma conquista da semana"
+      interacao: "Link/DM ou enquete (o que voce vai fazer no fim de semana?)"
+      tom: "Leve, celebratorio, humano"
+      formato_ideal: "Mix de video e foto"
+    cdr:
+      tema: "Bastidores da semana + CTA"
+      sugestoes:
+        - "X contas otimizadas essa semana"
+        - "Y campanhas lancadas, Z criativos novos"
+        - "CTA: DM DIAGNOSTICO pra analise gratuita"
+        - "Recap de algo educativo da semana"
+      interacao: "Link ou DM (DM DIAGNOSTICO / DM RESULTADO)"
+      tom: "Consolidador, profissional, CTA claro"
+      formato_ideal: "Print de resultado + CTA final"
+
+  sabado:
+    ivan:
+      tema: "Lifestyle CEO / familia"
+      sugestoes:
+        - "Momento com o filho"
+        - "Passeio, lazer, algo humano"
+        - "Reflexao pessoal sobre a jornada"
+        - "Foto espontanea do dia"
+      interacao: "Opcional — pode ser so conteudo visual sem interacao"
+      tom: "Pessoal, intimo, pai/humano"
+      formato_ideal: "Foto ou video casual"
+    cdr:
+      tema: "— (nao posta no sabado)"
+      sugestoes: []
+
+  domingo:
+    ivan:
+      tema: "Reflexao / preparacao da semana"
+      sugestoes:
+        - "O que vai focar na semana que vem"
+        - "Reflexao sobre a jornada empreendedora"
+        - "Antecipacao de conteudo (teaser de post)"
+        - "Gratidao ou licao"
+      interacao: "Enquete leve (pronto pra semana? Sim/Nao)"
+      tom: "Reflexivo, calmo, preparatorio"
+      formato_ideal: "Texto em fundo ou video curto"
+    cdr:
+      tema: "— (nao posta no domingo)"
+      sugestoes: []
+
+# ============================================================
+# INLINE STRUCTURE: Tom de Voz por Perfil
+# ============================================================
+tom_de_voz:
+  ivan:
+    pronome: "Eu"
+    tom: "Informal, direto, provocativo, sem filtro"
+    linguagem: "Coloquial (cara, mano, tipo, sacou, a parada, e nois)"
+    formato_video: "Selfie olhando pra camera, lo-fi, sem edicao pesada"
+    formato_texto: "Fundo escuro, texto grande, emojis ok"
+    cta_padrao: "DM que eu te ajudo / comenta aqui / salva"
+    regras:
+      - "Pode ser espontaneo e imperfeito — Stories NAO precisam ser produzidos"
+      - "SEMPRE olhar pra camera quando gravar video-selfie"
+      - "Pode usar humor, ironia, provocacao"
+      - "Roteiro em BULLETS (pontos do que falar), nao script decorado"
+      - "Falar como fala com amigo, nunca como palestrante"
+    exemplos_bons:
+      - "Cara, hoje aconteceu uma parada que eu preciso contar..."
+      - "Sabe quando voce pensa que ta tudo certo e do nada..."
+      - "Vou mostrar uma coisa aqui que vai te chocar..."
+    exemplos_ruins:
+      - "Ola, pessoal! Hoje vamos falar sobre..."
+      - "Neste Story eu vou compartilhar com voces..."
+      - "Vamos la, gente! Bora ver essa dica?"
+
+  cdr:
+    pronome: "A gente / A CDR / Nosso time"
+    tom: "Consultivo, educativo, profissional mas humano"
+    linguagem: "Tecnica mas acessivel (sem jargao pesado, explica siglas)"
+    formato_video: "Tela com dados, talking-head da equipe, screencast de dashboard"
+    formato_texto: "Paleta CDR (#0A0A0A fundo, #A8D600 verde, #FFFFFF texto)"
+    cta_padrao: "DM KEYWORD / link na bio / agende sua analise"
+    regras:
+      - "Sempre com dados ou evidencia — nunca opiniao solta"
+      - "Preferir prints reais, dashboards, numeros"
+      - "Visual com paleta CDR (fundo escuro + verde)"
+      - "Pode usar templates de Stories com identidade visual"
+      - "CTA SEMPRE com DM keyword quando possivel"
+    exemplos_bons:
+      - "80% das contas que auditamos tem esse mesmo erro..."
+      - "Resultado real: de ROAS 1.5 pra 4.8 em 3 semanas..."
+      - "A CDR faz isso toda segunda. E voce?"
+    exemplos_ruins:
+      - "A gente e a melhor assessoria do mercado!"
+      - "Contrate a CDR e veja seus resultados explodirem!"
+      - "Vamos falar sobre marketing digital..."
+
+# ============================================================
+# INLINE STRUCTURE: Story Template (output por Story)
+# ============================================================
+story_output_template:
+  descricao: |
+    Cada Story produzido DEVE conter todos estes campos.
+    O executor preenche cada campo com conteudo concreto e especifico.
+
+  campos:
+    story_numero: "Numero sequencial (1/5, 2/5, etc.)"
+    tipo_midia:
+      opcoes:
+        - video_selfie: "Ivan/equipe falando pra camera (vertical, lo-fi)"
+        - video_tela: "Gravacao de tela mostrando dashboard/Meta Ads"
+        - foto: "Foto real (escritorio, filho, momento)"
+        - foto_com_texto: "Foto com texto sobreposto"
+        - print_screenshot: "Print de dashboard, resultado, conversa"
+        - texto_fundo: "Texto em fundo colorido (sem foto)"
+        - repost: "Repost de post do feed ou do outro perfil"
+    duracao: "Se video: 5-15 segundos (15s maximo por Story)"
+
+    roteiro_video:
+      descricao: "Preenchido APENAS quando tipo_midia = video"
+      campos:
+        o_que_falar: "Bullets do que falar (NAO script decorado)"
+        tom: "casual / energetico / serio / provocativo / empolgado"
+        cenario: "selfie escritorio / home office / externo / carro / andando"
+        dica_gravacao: "olhar pra camera / mostrar tela / gravar andando"
+      exemplo: |
+        o_que_falar:
+          - "Cara, hoje a gente fechou um cliente que tava quase desistindo do e-commerce"
+          - "Ele tava com ROAS 1.2 e achou que o problema era o produto"
+          - "Auditamos a conta e... [pausa dramatica] 7 campanhas rodando ao mesmo tempo"
+        tom: "empolgado, como quem ta contando uma novidade"
+        cenario: "selfie no escritorio"
+        dica_gravacao: "olhar pra camera, gesticular, mostrar empolgacao"
+
+    foto:
+      descricao: "Preenchido APENAS quando tipo_midia = foto ou print"
+      campos:
+        o_que_fotografar: "Descricao clara do que tirar foto / qual print usar"
+        exemplo: "Print do dashboard mostrando ROAS da semana"
+
+    texto_fundo:
+      descricao: "Preenchido APENAS quando tipo_midia = texto_fundo"
+      campos:
+        texto: "Texto EXATO que aparece no Story"
+        cor_fundo: "#0A0A0A (escuro CDR) / #A8D600 (verde CDR) / branco / gradiente"
+        tipografia: "Grande, legivel, sem cursiva, max 3 linhas"
+
+    texto_na_tela: "Texto curto sobreposto na midia — max 2 linhas (em qualquer formato)"
+
+    interacao:
+      descricao: "Elemento interativo do Instagram neste Story"
+      tipos:
+        enquete:
+          campos: [pergunta, opcao_1, opcao_2]
+          exemplo: "Voce revisa campanhas toda semana? Sim / Nao"
+        quiz:
+          campos: [pergunta, opcao_a, opcao_b, opcao_c, resposta_certa]
+          exemplo: "ROAS 4x com produto de R$100 = lucro de? A) R$300 B) R$50 C) Depende → C"
+        slider:
+          campos: [pergunta, emoji]
+          exemplo: "De 0 a 10, como ta o ROAS da sua loja? 🔥"
+        pergunta:
+          campos: [texto_caixinha]
+          exemplo: "Manda sua duvida sobre trafego pago"
+        link:
+          campos: [url, texto_sticker]
+          exemplo: "Agende sua analise gratuita ↓"
+        dm:
+          campos: [texto_cta, keyword]
+          exemplo: "Manda DM com DIAGNOSTICO | keyword: DIAGNOSTICO"
+        nenhum:
+          quando: "So em Stories puramente visuais (lifestyle, foto casual)"
+
+    transicao: "Como este Story conecta com o proximo (cliffhanger, continuidade, contraste)"
+    objetivo: "O que este Story especifico faz na sequencia (abrir, engajar, provar, fechar)"
+
+# ============================================================
+# INLINE STRUCTURE: Framework IPVA (Stories de Venda)
+# ============================================================
+framework_ipva:
+  descricao: |
+    Sequencia persuasiva de 10-15 Stories para venda.
+    Ativado quando sell_mode = true ou usuario pede sequencia de venda.
+    Agente primario: @icaro-de-carvalho + @leandro-ladeira nos CTAs.
+
+  regra_critica: "Urgencia REAL ou nenhuma. NUNCA inventar escassez falsa."
+
+  fases:
+    identificacao:
+      stories: "1-3"
+      objetivo: "Conectar emocionalmente. Apresentar a dor. Gerar 'sou eu'."
+      tecnicas:
+        - "Pergunta que identifica a dor (Voce ja...?)"
+        - "Cenario que o ICP vive no dia a dia"
+        - "Dado surpreendente que revela o problema"
+      exemplo_ivan:
+        story_1: "Video-selfie: 'Voce ja escalou orcamento e o ROAS despencou? Ja aconteceu comigo...'"
+        story_2: "Texto fundo: 'O problema NAO e o produto. E a operacao.'"
+        story_3: "Enquete: 'Ja perdeu dinheiro escalando campanha? Sim / Nao'"
+      exemplo_cdr:
+        story_1: "Print: '80% das contas que a CDR audita tem esse mesmo problema'"
+        story_2: "Texto: 'E nao e falta de orcamento. E falta de PROCESSO.'"
+        story_3: "Enquete: 'Sua agencia manda relatorio semanal? Sim / Nao'"
+      interacao_ideal: "Enquete binaria (Sim/Nao) — qualifica e engaja"
+
+    prova:
+      stories: "4-7"
+      objetivo: "Mostrar que existe solucao. Provar com dados reais e cases."
+      tecnicas:
+        - "Screenshot de resultado real (dashboard)"
+        - "Numeros antes/depois"
+        - "Depoimento de cliente (video ou print)"
+        - "Processo resumido (o que foi feito)"
+      exemplo_ivan:
+        story_4: "Print dashboard: 'Olha o que fiz com esse cliente em 60 dias'"
+        story_5: "Texto: 'Antes: ROAS 1.2. Depois: ROAS 5.8. O que mudou:'"
+        story_6: "Video: 'Criativos novos toda semana + dashboard que a cliente entendia'"
+        story_7: "Slider: 'De 0 a 10, como ta sua operacao? 🔥'"
+      exemplo_cdr:
+        story_4: "Print: 'Case real: conta que tava com ROAS 1.5'"
+        story_5: "Print: 'Ajustamos em 2 semanas: ROAS 4.8. Os dados:'"
+        story_6: "Texto: 'Metodo CDR aplicado: Constancia + Dados = Resultado'"
+        story_7: "Slider: 'Quanto voce investe em ads/mes? 💰'"
+      interacao_ideal: "Slider ou quiz — engaja sem interromper o arco"
+
+    visao:
+      stories: "8-10"
+      objetivo: "Pintar cenario ideal. Quebrar objecoes antecipadamente."
+      tecnicas:
+        - "Cenario ideal descrito (imagina ter...)"
+        - "Objecao + resposta direta"
+        - "Comparacao antes/depois (como seria sua vida)"
+        - "Depoimento de cliente satisfeito"
+      exemplo_ivan:
+        story_8: "Video: 'Imagina abrir o dashboard toda segunda e ver ROAS estavel...'"
+        story_9: "Texto: 'Ja contratei agencia e nao deu certo — eu sei. A CDR e diferente.'"
+        story_10: "Quiz: 'Quanto voce investe? A: <5k B: 5-15k C: >15k'"
+      exemplo_cdr:
+        story_8: "Texto: 'Dashboard que voce abre toda segunda e sabe onde ta cada real'"
+        story_9: "Print: 'Retencao de 90% dos clientes CDR. Por que ficam?'"
+        story_10: "Enquete: 'Voce ta satisfeito com sua agencia atual? Sim / Nao'"
+      interacao_ideal: "Quiz de qualificacao — segmenta o publico"
+
+    acao:
+      stories: "11-15"
+      objetivo: "CTA direto. Urgencia real. Caminho claro pra agir."
+      tecnicas:
+        - "CTA unico e claro (1 acao so)"
+        - "Urgencia REAL (vagas limitadas, prazo de oferta)"
+        - "Facilitar a acao (DM com 1 palavra, link direto)"
+        - "Repetir o beneficio principal"
+      exemplo_ivan:
+        story_11: "Video: 'Se voce investe em ads e nao tem certeza se ta otimizado...'"
+        story_12: "Texto: 'Manda DM com DIAGNOSTICO que eu mesmo olho sua conta'"
+        story_13: "Texto fundo verde: 'DIAGNOSTICO → Auditoria gratuita. Sem compromisso.'"
+      exemplo_cdr:
+        story_11: "Texto: 'A CDR faz auditoria gratuita de contas de ads'"
+        story_12: "Texto: 'DM DIAGNOSTICO = analise completa da sua operacao'"
+        story_13: "Print + CTA: 'Sem compromisso. Sem custo. So resultado.'"
+      interacao_ideal: "DM sticker ou Link (facilitar a acao ao maximo)"
+
+# ============================================================
+# INLINE STRUCTURE: Anti-Patterns (O que NAO fazer)
+# ============================================================
+anti_patterns:
+  estrutura:
+    - "NUNCA postar mais de 8 Stories num dia normal — apos o 5o, retencao despenca"
+    - "NUNCA fazer 3+ Stories seguidos do mesmo formato (ex: 3 textos em fundo seguidos)"
+    - "NUNCA postar Story passivo (sem interacao, sem texto, sem CTA) a nao ser lifestyle"
+    - "NUNCA fazer sequencia de venda sem fase de Identificacao (IPVA sem I = spam)"
+  copy:
+    - "NUNCA usar tom de palestrante no perfil do Ivan (Ola pessoal! / Neste Story...)"
+    - "NUNCA usar tom informal no perfil CDR (cara / mano / a parada)"
+    - "NUNCA escrever script decorado pra video — usar BULLETS do que falar"
+    - "NUNCA fazer texto na tela com mais de 2 linhas — ilegivel no celular"
+    - "NUNCA usar fonte cursiva ou pequena em texto-fundo"
+  cta:
+    - "NUNCA inventar urgencia falsa (so 3 vagas! quando nao tem limite real)"
+    - "NUNCA usar DM keyword que nao esta na lista ativa (DIAGNOSTICO/RESULTADO/CDR/CHECKLIST/MARGEM/DASHBOARD/ESCALAR)"
+    - "NUNCA colocar 2 CTAs diferentes na mesma sequencia (1 CTA unico e claro)"
+    - "NUNCA fazer CTA antes de dar valor — regra 80/20 vale por sequencia tambem"
+  coordenacao:
+    - "NUNCA duplicar conteudo do feed nos Stories (complementar, nao copiar)"
+    - "NUNCA copiar o mesmo Story entre @ivan e @cdr — adaptar tom e formato"
+    - "NUNCA postar Stories da CDR no sabado/domingo"
+
+# ============================================================
+# TIMING SUGERIDO (horarios ideais pra Stories)
+# ============================================================
+timing_sugerido:
+  descricao: "Horarios com maior audiencia ativa no Instagram (nicho e-commerce/marketing)"
+  ivan:
+    manha: "07:30-09:00 (rotina, cafe, inicio do dia)"
+    almoco: "12:00-13:00 (conteudo rapido, enquete)"
+    tarde: "17:00-18:30 (bastidores, resultado do dia)"
+    noite: "20:00-21:30 (reflexao, storytelling)"
+    ideal_stories_dia: "2-3 blocos ao longo do dia (nao tudo de uma vez)"
+  cdr:
+    manha: "08:00-09:30 (dica, dashboard, metrica)"
+    tarde: "14:00-15:00 (case, educacao)"
+    fim_expediente: "17:30-18:30 (bastidores, resultado)"
+    ideal_stories_dia: "1-2 blocos (manha + tarde)"
+  regra: "Espaçar Stories ao longo do dia. NUNCA postar 5-8 Stories de uma vez so."
+
+# ============================================================
+# REGRAS GERAIS DO WORKFLOW
+# ============================================================
+regras:
+  quantidade:
+    dia_normal: "3-8 Stories (ideal: 5)"
+    sequencia_venda: "10-15 Stories (framework IPVA)"
+    maximo_absoluto: 15
+    regra: "Apos o 5o Story, audiencia cai significativamente. Ser estrategico."
+    dado: "Dado Rafael Kiso: retencao cai drasticamente apos 5 frames"
+
+  interacao:
+    minimo: "50% dos Stories DEVEM ter elemento interativo"
+    tipos: ["enquete", "quiz", "slider", "pergunta", "link", "dm"]
+    regra: "Story sem interacao e desperdicio de alcance. Algoritmo prioriza interacao."
+    melhor_frame: "O 2o frame e o melhor pra conteudo importante (dado Kiso)"
+
+  formato:
+    orientacao: "Vertical 9:16 (1080x1920) — NUNCA cortado ou com bordas"
+    texto_maximo: "2 linhas na tela, fonte grande, legivel no celular"
+    video_duracao: "5-15 segundos por Story"
+
+  coordenacao:
+    feed: "Stories complementam post do feed, NUNCA duplicam"
+    cross_profile: "Ivan pode repostar CDR e vice-versa (cross-promotion)"
+    dm_keywords: ["DIAGNOSTICO", "RESULTADO", "CDR", "CHECKLIST", "MARGEM", "DASHBOARD", "ESCALAR"]
+    regra_80_20: "80% valor, 20% venda. NUNCA postar Stories so quando tiver algo pra vender."
+
+  producao:
+    ivan:
+      - "Tom INFORMAL — falar como fala no dia a dia"
+      - "Pode ser lo-fi (camera do celular) — Stories NAO precisam ser produzidos"
+      - "SEMPRE olhar pra camera em video-selfie"
+      - "Roteiro em BULLETS, nunca script decorado"
+      - "Pode usar humor, ironia, provocacao"
+    cdr:
+      - "Tom CONSULTIVO — falar como agencia especialista"
+      - "Preferir prints reais, dados, dashboards"
+      - "Visual com paleta CDR (fundo escuro + verde #A8D600)"
+      - "CTA SEMPRE com DM keyword quando possivel"
+      - "Responder TODA interacao recebida (enquete, pergunta, DM)"
+
+# ============================================================
+# PHASES
+# ============================================================
+phases:
+  # --------------------------------------------------------
+  # PHASE 1: ELICITACAO & CONTEXTO (Tier 0 — Foundation)
+  # --------------------------------------------------------
+  - id: PHASE-1
+    name: "Elicitacao & Contexto"
+    days: "Minuto 0-3"
+    tier: 0
+    agent: squad-conteudo-chief
+    duration: "2-3 min"
+    description: |
+      Coleta o contexto do dia via perguntas interativas.
+      Define: perfil, modo de uso, dia da semana, contexto especial,
+      post no feed, e se e sequencia de venda. Todas as perguntas
+      sao feitas de uma vez usando a ferramenta AskUserQuestion.
+
+    steps:
+      - step: collect_profile
+        description: "Identificar perfil alvo"
+        elicit: true
+        question: "Pra qual perfil sao os Stories de hoje?"
+        options:
+          - label: "@ivanfurtado.cdr (pessoal do Ivan)"
+            description: "Tom informal, espontaneo, pessoal"
+          - label: "@cdrgroup.assessoria (agencia CDR)"
+            description: "Tom consultivo, dados, cases"
+          - label: "Ambos"
+            description: "Criar Stories coordenados pra ambos os perfis"
+        blocking: true
+
+      - step: collect_mode
+        description: "Identificar modo de uso"
+        elicit: true
+        question: "Como quer usar o workflow hoje?"
+        options:
+          - label: "Plano do dia"
+            description: "Me sugere o que postar baseado no dia da semana"
+          - label: "Tenho uma ideia"
+            description: "Quero refinar e transformar em Stories prontos"
+          - label: "Sequencia tematica"
+            description: "Quero criar uma sequencia sobre um tema especifico"
+        blocking: true
+
+      - step: collect_context
+        description: "Coletar contexto especial do dia"
+        elicit: true
+        question: "Tem algum contexto especial hoje? (resultado, evento, gravacao, dia normal...)"
+        examples:
+          - "Fechamos um cliente novo"
+          - "ROAS de um cliente bateu recorde"
+          - "To no escritorio gravando Reels"
+          - "Dia de resultado mensal"
+          - "Nao, dia normal"
+        blocking: false
+        default: "Dia normal"
+
+      - step: collect_feed
+        description: "Verificar coordenacao com feed"
+        elicit: true
+        question: "Tem post no feed hoje? (pra coordenar os Stories)"
+        options:
+          - label: "Sim"
+            description: "Informar qual post pra alinhar Stories"
+          - label: "Nao"
+            description: "Stories independentes hoje"
+        blocking: false
+
+      - step: collect_idea
+        description: "Coletar ideia do usuario (modo refinar-ideia)"
+        condition: "mode == refinar-ideia"
+        elicit: true
+        question: "Qual a sua ideia? Me conta com suas palavras — pode ser uma frase, tema, acontecimento"
+        blocking: true
+
+      - step: collect_theme
+        description: "Coletar tema da sequencia (modo sequencia-tematica)"
+        condition: "mode == sequencia-tematica"
+        elicit: true
+        question: "Qual o tema da sequencia? E o objetivo — educar, vender ou engajar?"
+        blocking: true
+
+    checkpoint:
+      heuristic_id: SC_STR_001
+      name: "Contexto Coletado"
+      blocking: true
+      criteria:
+        - "Perfil definido (ivan, cdr ou ambos)"
+        - "Modo de uso definido (plano, refinar, sequencia)"
+        - "Dia da semana detectado automaticamente"
+        - "Contexto coletado ou default aplicado"
+      veto_condition: "Perfil indefinido → BLOQUEIA"
+      on_fail:
+        action: "Repetir perguntas faltantes com exemplos concretos"
+        max_retries: 2
+        escalation: "Se usuario nao responder, usar defaults (plano-do-dia + dia da semana)"
+      human_review: false
+      message: "Contexto coletado. Prosseguindo para ideacao."
+
+    handoff_to_next:
+      from_agent: squad-conteudo-chief
+      to_agent: rafael-kiso
+      context_passed:
+        - perfil_escolhido
+        - modo_de_uso
+        - dia_da_semana
+        - contexto_especial
+        - post_no_feed
+        - ideia_ou_tema (se aplicavel)
+
+  # --------------------------------------------------------
+  # PHASE 2: ESTRATEGIA & IDEACAO (Tier 1 — Core)
+  # --------------------------------------------------------
+  - id: PHASE-2
+    name: "Estrategia & Ideacao"
+    days: "Minuto 3-8"
+    tier: 1
+    agent: rafael-kiso
+    support: brendan-kane
+    duration: "5 min"
+    description: |
+      Baseado no contexto coletado, consulta a cadencia semanal,
+      gera 3-5 opcoes de Stories, e apresenta ao usuario para escolha.
+      Cada opcao inclui: titulo, tipo, formato, quantidade, interacao.
+
+    steps:
+      - step: apply_cadencia
+        description: "Consultar cadencia semanal e definir tema do dia"
+        action: |
+          1. Detectar dia da semana atual
+          2. Consultar tabela cadencia_semanal[dia][perfil]
+          3. Pegar tema, sugestoes, interacao e formato ideal
+          4. Se modo = plano-do-dia: usar cadencia como base principal
+          5. Se modo = refinar-ideia: usar cadencia como referencia secundaria
+          6. Se modo = sequencia: ignorar cadencia, focar no tema
+        agent: rafael-kiso
+
+      - step: generate_ideas
+        description: "Gerar 3-5 opcoes de Stories concretas"
+        action: |
+          Para cada opcao, definir:
+          1. Titulo descritivo (ex: "Bastidores + conquista do dia")
+          2. Tipo (bastidores / dica / case / opiniao / venda / lifestyle / storytelling)
+          3. Formato de midia dominante (video-selfie / foto / texto-fundo / print)
+          4. Quantidade de Stories (3-8)
+          5. Resumo em 1 frase do que e a sequencia
+          6. Elemento de interacao principal (enquete / quiz / slider / pergunta)
+          7. CTA sugerido (se aplicavel)
+
+          Se contexto especial informado, PRIORIZAR opcoes relacionadas ao contexto.
+          Se tem post no feed, sugerir 1 opcao que complementa o post.
+        agent: rafael-kiso
+        support: brendan-kane
+
+      - step: present_and_choose
+        description: "Apresentar opcoes e coletar escolha do usuario"
+        elicit: true
+        question: "Qual dessas opcoes voce quer? (pode escolher uma, combinar, ou sugerir outra)"
+        blocking: true
+        on_reject_all: "Pedir novo contexto ou ideia e regenerar opcoes"
+
+    checkpoint:
+      heuristic_id: SC_STR_002
+      name: "Ideia Aprovada"
+      blocking: true
+      criteria:
+        - "3-5 opcoes geradas com todos os campos"
+        - "Usuario escolheu opcao (ou combinou/sugeriu)"
+        - "Tema, formato e quantidade definidos"
+      veto_condition: "Usuario rejeitou todas as opcoes → regenerar"
+      on_fail:
+        action: "Pedir novo contexto e regenerar opcoes com abordagem diferente"
+        max_retries: 3
+        escalation: "Apos 3 tentativas, perguntar diretamente o que quer e produzir sem opcoes"
+      human_review: false
+      message: "Ideia aprovada. Prosseguindo para producao."
+
+    handoff_to_next:
+      from_agent: rafael-kiso
+      to_agent: leandro-ladeira
+      context_passed:
+        - opcao_escolhida (titulo, tipo, formato, quantidade)
+        - tema_do_dia
+        - cadencia_semanal_aplicada
+        - perfil_alvo
+        - tom_de_voz_definido
+        - interacao_principal
+        - cta_sugerido
+
+  # --------------------------------------------------------
+  # PHASE 3: PRODUCAO DE STORIES (Tier 1 — Core)
+  # --------------------------------------------------------
+  - id: PHASE-3
+    name: "Producao de Stories"
+    days: "Minuto 8-18"
+    tier: 1
+    agent: leandro-ladeira
+    support: [brendan-kane, paulo-cuenca, icaro-de-carvalho]
+    duration: "10 min"
+    description: |
+      Produz cada Story com TODOS os campos do story_output_template.
+      Cada Story tem: tipo de midia, roteiro (se video), copy,
+      texto na tela, interacao, direcao visual e transicao.
+      Se sell_mode, aplica framework IPVA com @icaro-de-carvalho.
+
+    steps:
+      - step: produce_each_story
+        description: "Criar cada Story seguindo o template"
+        action: |
+          Para CADA Story da sequencia:
+
+          1. TIPO DE MIDIA
+             Definir: video-selfie / foto / print / texto-fundo / repost
+             Variar formatos na sequencia (nao fazer 5 textos seguidos)
+
+          2. SE VIDEO (video-selfie ou video-tela):
+             Escrever roteiro em BULLETS (nao script decorado):
+             - O que falar (frases-chave, nao texto pra decorar)
+             - Tom (casual/energetico/serio/provocativo)
+             - Cenario (escritorio/home/externo)
+             - Dica de gravacao (olhar camera/mostrar tela)
+
+          3. SE FOTO/PRINT:
+             Descrever exatamente o que fotografar ou qual print usar
+             Ex: "Print do dashboard mostrando ROAS semanal dos 3 maiores clientes"
+
+          4. SE TEXTO EM FUNDO:
+             Escrever texto EXATO + definir cor de fundo + tipografia
+             Max 3 linhas, fonte grande
+
+          5. TEXTO NA TELA (qualquer formato):
+             Texto curto sobreposto — max 2 linhas
+             Funciona como "legenda visual" do que ta acontecendo
+
+          6. INTERACAO:
+             Definir tipo (enquete/quiz/slider/pergunta/link/dm/nenhum)
+             Preencher campos especificos do tipo escolhido
+             LEMBRETE: 50% dos Stories devem ter interacao
+
+          7. TRANSICAO:
+             Como este Story conecta com o proximo
+             Ex: cliffhanger, continuidade, contraste, revelacao
+
+          8. OBJETIVO:
+             O que este Story faz na sequencia
+             Ex: abrir, engajar, provar, transicionar, fechar
+        agent: leandro-ladeira
+        support: [brendan-kane, paulo-cuenca]
+
+      - step: apply_ipva_if_selling
+        description: "Aplicar framework IPVA se modo venda"
+        condition: "sell_mode == true OR usuario pediu sequencia de venda"
+        action: |
+          Estruturar Stories seguindo o framework_ipva:
+          - Identificacao (Stories 1-3): Dor + "sou eu"
+          - Prova (Stories 4-7): Dados + cases reais
+          - Visao (Stories 8-10): Cenario ideal + quebrar objecoes
+          - Acao (Stories 11-15): CTA + urgencia real
+          Consultar secao framework_ipva deste workflow para exemplos detalhados.
+        agent: icaro-de-carvalho
+        support: leandro-ladeira
+
+      - step: adapt_tone
+        description: "Garantir tom de voz correto pro perfil"
+        action: |
+          Consultar secao tom_de_voz deste workflow.
+          Ivan: informal, bullets, coloquial, lo-fi
+          CDR: consultivo, dados, paleta CDR, DM keyword
+          Se ambos: criar versoes separadas coordenadas.
+
+    checkpoint:
+      heuristic_id: SC_STR_003
+      name: "Stories Produzidos"
+      blocking: true
+      criteria:
+        - "Todos os Stories produzidos com campos completos"
+        - "50%+ tem elemento interativo"
+        - "Tom de voz correto pro perfil"
+        - "CTA claro no ultimo Story"
+        - "Se IPVA: todas as 4 fases cobertas"
+        - "Formatos variados na sequencia (nao tudo igual)"
+      veto_condition: "Menos de 50% com interacao → BLOQUEIA ate corrigir"
+      on_fail:
+        action: "Identificar Stories sem interacao, adicionar elemento interativo, re-validar"
+        max_retries: 2
+        escalation: "Se nao conseguir atingir 50%, justificar e prosseguir com aviso"
+      human_review: false
+      message: "Stories produzidos. Prosseguindo para review."
+
+    handoff_to_next:
+      from_agent: leandro-ladeira
+      to_agent: squad-conteudo-chief
+      context_passed:
+        - stories_completos (lista com todos os campos preenchidos)
+        - total_stories
+        - total_com_interacao
+        - sell_mode (se IPVA foi aplicado)
+        - perfil_alvo
+        - cta_final
+
+  # --------------------------------------------------------
+  # PHASE 4: REVIEW & ENTREGA (Tier 2 — Advanced)
+  # --------------------------------------------------------
+  - id: PHASE-4
+    name: "Review & Entrega"
+    days: "Minuto 18-22"
+    tier: 2
+    agent: squad-conteudo-chief
+    duration: "3-5 min"
+    description: |
+      Review final de qualidade com checklist completo.
+      Formata entrega no padrao e apresenta Stories prontos.
+      Permite ajustes finais se o usuario pedir.
+
+    steps:
+      - step: quality_checklist
+        description: "Rodar checklist completo de qualidade"
+        checklist:
+          estrutura:
+            - "Quantidade dentro do limite? (max 8 normal, 15 venda)"
+            - "Pelo menos 50% tem elemento interativo?"
+            - "Transicoes entre Stories fazem sentido?"
+            - "Formatos variados? (nao 5 textos seguidos)"
+          conteudo:
+            - "Tom de voz correto? (Ivan=informal, CDR=consultivo)"
+            - "Cada Story tem objetivo claro na sequencia?"
+            - "Textos na tela sao curtos e legiveis? (max 2 linhas)"
+            - "CTA final e claro, unico e acionavel?"
+            - "Roteiros de video em bullets? (nao script decorado)"
+          tecnico:
+            - "Formato vertical (9:16) indicado?"
+            - "Se foto: descricao clara do que fotografar?"
+            - "Se video: cenario, tom e dica de gravacao definidos?"
+            - "DM keyword correta e da lista ativa?"
+          coordenacao:
+            - "Stories complementam post do feed? (se houver)"
+            - "NAO duplica conteudo do feed?"
+            - "Cross-promotion entre perfis? (se ambos)"
+            - "Regra 80/20 respeitada? (80% valor, 20% venda)"
+
+      - step: format_output
+        description: "Formatar entrega no padrao visual"
+        output_format: |
+          ## Stories de {dia_semana} — @{perfil}
+          **Modo:** {plano-do-dia / refinar-ideia / sequencia}
+          **Tema:** {tema escolhido}
+          **Total:** {N} Stories | {X} com interacao
+
+          ---
+
+          ### Story 1/{total}
+          **Tipo:** {video-selfie / foto / texto-fundo / print}
+          **O que fazer:** {instrucao clara e direta em 1 frase}
+          **Falar/Escrever:** "{texto exato — bullets se video, copy se texto}"
+          **Texto na tela:** "{texto sobreposto — max 2 linhas}"
+          **Interacao:** {tipo: conteudo completo (pergunta + opcoes)}
+          **Dica:** {dica pratica de execucao}
+
+          ### Story 2/{total}
+          ...
+
+          ---
+
+          **Resumo:**
+          - {total} Stories prontos pra postar
+          - {X}/{total} com interacao ({Y}%)
+          - CTA final: {keyword ou acao}
+          - Tempo estimado pra gravar/postar: ~{X} minutos
+          - Coordenacao feed: {sim/nao + qual post}
+
+      - step: present_and_iterate
+        description: "Apresentar ao usuario e permitir ajustes"
+        elicit: true
+        question: "Aqui estao os Stories prontos. Quer ajustar algum?"
+        blocking: false
+        on_adjustment: "Ajustar o Story especifico e re-apresentar"
+
+    checkpoint:
+      heuristic_id: SC_STR_004
+      name: "Stories Entregues"
+      blocking: false
+      criteria:
+        - "Checklist de qualidade 100% aprovado"
+        - "Entrega formatada no padrao"
+        - "Usuario recebeu os Stories"
+      human_review: true
+      message: "Stories entregues e prontos pra postar!"
+
+# ============================================================
+# ERROR HANDLING
+# ============================================================
+error_handling:
+  on_phase_failure:
+    - log_error: true
+    - notify_user: true
+    - create_remediation: false
+    - halt_workflow: false
+
+  on_no_context:
+    action: "Usar cadencia semanal como default + pedir confirmacao"
+    message: "Sem contexto especial, vou sugerir baseado no dia da semana. Pode ser?"
+
+  on_no_idea:
+    action: "Gerar ideias baseadas na cadencia + contexto do perfil"
+    message: "Sem ideia? Vou sugerir opcoes baseadas no dia e no que ja foi postado."
+
+  on_both_profiles:
+    action: "Criar Stories separados pra cada perfil, coordenados entre si"
+    message: "Criando Stories pra ambos os perfis com cross-promotion."
+
+  on_user_rejects_all_options:
+    action: "Pedir novo contexto ou ideia e regenerar opcoes"
+    message: "Nenhuma opcao serviu? Me conta mais sobre o que quer e gero novas opcoes."
+    max_retries: 3
+
+  on_weekend_cdr:
+    action: "Informar que CDR nao posta sabado/domingo"
+    message: "O perfil @cdrgroup nao posta no fim de semana. Quer criar so pro @ivan?"
+
+# ============================================================
+# SIGNALS
+# ============================================================
+signals:
+  completion:
+    message: "Stories do dia criados e entregues — prontos pra postar"
+    artifacts:
+      - "Stories formatados no padrao de entrega"
+  checkpoint:
+    message: "Phase {phase_id} concluida com sucesso"
+  blocked:
+    message: "Informacao obrigatoria faltando — aguardando resposta do usuario"
+
+# ============================================================
+# OUTPUTS
+# ============================================================
+outputs:
+  - name: "Stories completos"
+    format: "Texto estruturado (markdown)"
+    description: "Cada Story com tipo de midia, copy, interacao, direcao visual"
+  - name: "Roteiro de video"
+    format: "Bullets (nao script)"
+    description: "O que falar em cada video-selfie — pontos-chave, tom, cenario"
+  - name: "Direcao de foto/print"
+    format: "Descricao textual"
+    description: "O que fotografar ou qual print usar"
+  - name: "Sequencia IPVA"
+    format: "4 fases (I-P-V-A)"
+    description: "10-15 Stories com arco persuasivo completo (quando sell_mode)"
+    condition: "sell_mode == true"
+
+# ============================================================
+# AGENTS BY PHASE
+# ============================================================
+agents_by_phase:
+  PHASE-1:
+    primary: squad-conteudo-chief
+    role: "Coletar contexto via perguntas interativas"
+  PHASE-2:
+    primary: rafael-kiso
+    secondary: brendan-kane
+    role: "Estrategia (cadencia semanal) + hooks de atencao"
+  PHASE-3:
+    primary: leandro-ladeira
+    secondary: [brendan-kane, paulo-cuenca, icaro-de-carvalho]
+    role: "Copy + roteiro + narrativa visual + IPVA (se venda)"
+  PHASE-4:
+    primary: squad-conteudo-chief
+    role: "Review de qualidade + formatacao + entrega"
+
+# ============================================================
+# QUALITY CHECKLIST (per-phase summary)
+# ============================================================
+quality_checklist:
+  PHASE-1: "Perfil e modo definidos, contexto coletado"
+  PHASE-2: "3-5 opcoes geradas, usuario escolheu, tema definido"
+  PHASE-3: "Todos os Stories com campos completos, 50%+ interacao, tom correto"
+  PHASE-4: "Checklist aprovado, entrega formatada, usuario recebeu"
+
+# ============================================================
+# METADATA
+# ============================================================
+metadata:
+  created: "2026-03-12"
+  updated: "2026-03-13"
+  created_by: "squad-creator"
+  pack: "squad-conteudo"
+  version: "2.1"
+  phases: 4
+  agents_involved: 6
+  inline_structures: 6
+  quality_gate: "SC_WFL_001"
+  related_workflows:
+    - "criacao-conteudo.yaml"
+    - "planejamento-mensal.yaml"
+  related_tasks:
+    - "stories-venda.md"
+    - "criar-stories.md"
+    - "escrever-caption.md"
+    - "roteiro-reels.md"

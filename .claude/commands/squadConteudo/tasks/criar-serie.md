@@ -1,0 +1,1 @@
+Read squads/squad-conteudo/agents/paulo-cuenca.md to load the Paulo Cuenca agent, then read squads/squad-conteudo/tasks/criar-serie.md and execute the task following all instructions.

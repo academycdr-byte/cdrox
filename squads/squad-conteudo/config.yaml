@@ -1,0 +1,156 @@
+name: squad-conteudo
+version: "1.0.0"
+slash_prefix: "squadConteudo"
+title: "Squad Conteúdo — Criação de Conteúdo Estratégico para Instagram"
+description: "Squad completo de criação de conteúdo para Instagram com 9 agentes especialistas cobrindo estratégia, copywriting, roteiros de Reels, storytelling, conteúdo de autoridade, escala de produção, Stories e crescimento orgânico."
+author: "CDR Group"
+icon: "📱"
+type: specialist
+
+# Entry point for the squad
+entry_agent: squad-conteudo-chief
+
+# Independence status
+independence: true
+independence_details: |
+  Squad completamente auto-contido:
+  - Não requer banco de dados
+  - Funciona para qualquer perfil Instagram
+  - Todas as operações são baseadas em texto/copy
+  - Integra com CDR Design Squad para criação visual (opcional)
+
+# Dependencies
+dependencies:
+  optional:
+    - name: CDR Design Squad
+      description: "Para criar posts visuais a partir do conteúdo gerado"
+    - name: Apify MCP
+      description: "Para scraping de perfis de referência"
+
+# Environment variables
+environment:
+  required: []
+  optional: []
+
+# Agent Tier System
+tier_system:
+  orchestrator:
+    description: "Roteia requests, gerencia contexto dual (pessoal/agência)"
+    agent: squad-conteudo-chief
+  tier_0_diagnostic:
+    description: "Diagnóstico e estratégia de conteúdo"
+    agents:
+      - rafael-kiso          # Estratégia de conteúdo, funil de conteúdo
+  tier_1_masters:
+    description: "Execução primária — copy, roteiros, narrativa"
+    agents:
+      - leandro-ladeira      # Copywriting direto, CTAs matadores
+      - brendan-kane          # Hooks virais, formatos de retenção
+      - paulo-cuenca          # Roteiros de Reels, storytelling visual
+  tier_2_systematizers:
+    description: "Sistematização — autoridade, escala, Stories"
+    agents:
+      - alex-hormozi          # Conteúdo de autoridade, ofertas irresistíveis
+      - gary-vaynerchuk       # Escala de produção, repurposing, volume
+      - icaro-de-carvalho     # Stories de venda, narrativa persuasiva
+  tier_3_specialists:
+    description: "Especialista em crescimento orgânico"
+    agents:
+      - hyeser-souza          # Growth orgânico, algoritmo Instagram
+
+agents:
+  - squad-conteudo-chief   # Orchestrator
+  - rafael-kiso            # Estratégia de Conteúdo - Tier 0
+  - leandro-ladeira        # Copywriting - Tier 1
+  - brendan-kane           # Hooks & Viralização - Tier 1
+  - paulo-cuenca           # Roteiros & Storytelling - Tier 1
+  - alex-hormozi           # Autoridade & Ofertas - Tier 2
+  - gary-vaynerchuk        # Escala & Volume - Tier 2
+  - icaro-de-carvalho      # Stories & Persuasão - Tier 2
+  - hyeser-souza           # Growth Orgânico - Tier 3
+
+tasks:
+  # Diagnóstico & Estratégia
+  - diagnostico-perfil
+  - criar-calendario
+  - audit-conteudo
+  # Copy & Texto
+  - escrever-caption
+  - roteiro-reels
+  - criar-serie
+  # Stories & Venda
+  - criar-stories
+  - stories-venda
+  # Crescimento & Escala
+  - plano-crescimento
+  - escalar-conteudo
+  - plano-autoridade
+
+templates:
+  - calendario-editorial-tmpl
+  - caption-tmpl
+  - roteiro-reel-tmpl
+  - stories-sequence-tmpl
+  - diagnostico-perfil-tmpl
+
+checklists:
+  - qualidade-caption-checklist
+  - roteiro-reels-checklist
+  - stories-checklist
+  - calendario-checklist
+
+workflows:
+  - planejamento-mensal
+  - criacao-conteudo
+  - serie-conteudo
+  - growth-plan
+  - stories-diarios
+
+# Use cases this squad handles
+use_cases:
+  - id: planejamento-mensal
+    description: "Planejamento completo de conteúdo mensal para perfil pessoal e/ou agência"
+    agents: [rafael-kiso, paulo-cuenca]
+    workflow: planejamento-mensal
+  - id: criar-post
+    description: "Criar conteúdo completo (copy + roteiro) para qualquer formato Instagram"
+    agents: [leandro-ladeira, brendan-kane]
+    workflow: criacao-conteudo
+  - id: serie-conteudo
+    description: "Planejar e criar série de conteúdo recorrente"
+    agents: [paulo-cuenca, brendan-kane, leandro-ladeira, gary-vaynerchuk]
+    workflow: serie-conteudo
+  - id: crescimento-organico
+    description: "Estratégia de crescimento orgânico complementar ao tráfego pago"
+    agents: [hyeser-souza, rafael-kiso]
+    workflow: growth-plan
+  - id: criar-stories
+    description: "Criar Stories diários prontos pra postar — plano do dia, refinar ideia ou sequência temática"
+    agents: [rafael-kiso, leandro-ladeira, brendan-kane, icaro-de-carvalho]
+    workflow: stories-diarios
+  - id: venda-stories
+    description: "Criar sequência de Stories para venda direta"
+    agents: [icaro-de-carvalho, leandro-ladeira]
+
+# Reference profiles (analyzed for patterns)
+reference_profiles:
+  personal:
+    - handle: "@ivanfurtado.cdr"
+      type: "personal-brand"
+      references: ["@igormelloeu", "@alfredosoares", "@michamenezes", "@hanahfranklin", "@pedrodiasdt"]
+  agency:
+    - handle: "@cdrgroup.assessoria"
+      type: "agency-brand"
+      references: ["@turbo.partners", "@hias.group", "@hausperformance", "@assessoriamaximeta", "@ecommercerocket"]
+
+tags:
+  - instagram
+  - content-creation
+  - copywriting
+  - reels
+  - stories
+  - content-strategy
+  - personal-brand
+  - agency-brand
+  - e-commerce
+  - growth

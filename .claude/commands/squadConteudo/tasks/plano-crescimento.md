@@ -1,0 +1,1 @@
+Read squads/squad-conteudo/agents/hyeser-souza.md to load the Hyeser Souza agent, then read squads/squad-conteudo/tasks/plano-crescimento.md and execute the task following all instructions.

@@ -1,0 +1,855 @@
+# Squad Conteudo — Pipeline Mensal Completo
+# Workflow end-to-end: do diagnostico ao post pronto no Content Hub
+# Conecta planejamento-mensal + criacao-conteudo + CDR Design + Content Hub
+
+name: pipeline-mensal-completo
+version: "1.0"
+description: |
+  Pipeline completo que unifica todo o processo de conteudo mensal em um unico comando.
+  7 fases: Diagnostico → Estrategia → Narrativa → Calendario → Producao de Conteudo →
+  Producao Visual → Publicacao no Content Hub.
+  Cada fase aciona o agente especialista correto do squad.
+squad: squad-conteudo
+
+trigger:
+  commands: ["*pipeline-mensal", "*producao-mensal", "*conteudo-mes"]
+  keywords: ["pipeline de conteudo", "producao mensal completa", "conteudo do mes completo"]
+
+# ============================================================
+# CONFIGURACAO GLOBAL
+# ============================================================
+config:
+  content_hub_url: "https://cdr-content-hub.vercel.app"
+  apify_scraper: "squads/cdr-design/scripts/scrape-instagram.mjs"
+  output_dir: "squads/squad-conteudo/output"
+  profiles:
+    personal:
+      handle: "@ivanfurtado.cdr"
+      platform: "instagram"
+      tone: "informal, direto, provocativo, sem filtro"
+      language: "1a pessoa, girias, coloquial"
+    agency:
+      handle: "@cdrgroup.assessoria"
+      platform: "instagram"
+      tone: "consultivo, tecnico-acessivel, autoritativo"
+      language: "nos da CDR, profissional mas acessivel"
+
+  # Frequencia padrao por perfil
+  defaults:
+    personal:
+      posts_per_week: 3
+      reels_ratio: 0.60
+      carrossel_ratio: 0.25
+      post_ratio: 0.15
+      stories_per_day: "3-7"
+    agency:
+      posts_per_week: 3
+      carrossel_ratio: 0.40
+      reels_ratio: 0.35
+      post_ratio: 0.25
+      stories_per_day: "3-5"
+
+# ============================================================
+# PHASE 1: COLETA DE DADOS & DIAGNOSTICO
+# ============================================================
+phases:
+  - id: diagnostico
+    name: "Phase 1 — Coleta de Dados & Diagnostico"
+    agent: rafael-kiso
+    duration: "10-15 min"
+    description: |
+      Coleta automatizada de dados do perfil via Apify + metricas do Content Hub.
+      Diagnostico completo com analise de top/bottom performers, mix de formatos
+      e padroes de engajamento. Tudo baseado em dados reais, zero achismo.
+
+    inputs:
+      - "Perfil alvo (definido pelo usuario ou ambos)"
+      - "Mes de referencia"
+    outputs:
+      - artifact: "diagnostico-{month}-{profile}.md"
+        location: "{output_dir}/diagnostico-{month}-{profile}.md"
+
+    steps:
+      - select_profile:
+          description: "Definir perfil(s) a planejar"
+          elicit: true
+          questions:
+            - "Qual perfil vamos planejar? @ivanfurtado.cdr, @cdrgroup.assessoria, ou ambos?"
+            - "Qual mes? (default: proximo mes)"
+          blocking: true
+
+      - scrape_instagram:
+          description: "Coletar dados reais do Instagram via Apify"
+          automated: true
+          command: |
+            node squads/cdr-design/scripts/scrape-instagram.mjs \
+              --profile {handle} --limit 30 --download
+          output: "squads/cdr-design/data/instagram-research/{handle}-feed.json"
+          on_error: "Prosseguir com dados manuais — perguntar metricas ao usuario"
+
+      - collect_content_hub_metrics:
+          description: "Coletar metricas do Content Hub (posts do mes anterior)"
+          automated: true
+          actions:
+            - "Navegar ao Content Hub → Metricas → filtrar por perfil e mes anterior"
+            - "Exportar dados de engajamento, alcance e formatos"
+          on_error: "Usar dados do scraper como fonte primaria"
+
+      - analyze_performance:
+          description: "Analisar performance com dados coletados"
+          analysis:
+            top_performers:
+              count: 3
+              per_content:
+                - "Formato, tema, hook usado"
+                - "Metricas (likes, comments, shares, saves)"
+                - "Hipotese de POR QUE funcionou"
+            bottom_performers:
+              count: 3
+              per_content:
+                - "Formato, tema, hook usado"
+                - "Metricas"
+                - "Hipotese de POR QUE falhou"
+            format_mix:
+              per_format: ["Reels", "Carrosseis", "Posts", "Stories"]
+              metrics: ["quantidade", "alcance_medio", "engajamento_medio", "salvamentos"]
+              formula: "Score = (alcance x 0.4) + (engajamento x 0.4) + (salvamentos x 0.2)"
+            patterns:
+              - "Melhor dia da semana"
+              - "Melhor horario"
+              - "Temas com maior demanda"
+              - "Tipo de CTA com maior conversao"
+
+      - present_diagnostic:
+          description: "Apresentar diagnostico ao usuario antes de prosseguir"
+          elicit: true
+          format: |
+            ## Diagnostico — {perfil} — {mes anterior}
+            **Posts analisados:** {N}
+            **Engajamento medio:** {ER}%
+            **Melhor formato:** {formato} ({score})
+            **Top 3:** {lista}
+            **Bottom 3:** {lista}
+            **Padroes identificados:** {lista}
+
+            Alguma observacao antes de definirmos a estrategia?
+          blocking: false
+
+    checkpoint:
+      id: PIPE_001
+      name: "Diagnostico Validado"
+      blocking: true
+      criteria:
+        - data_collected: "Dados do perfil coletados (scraper ou manual)"
+        - top3_analyzed: "Top 3 conteudos analisados"
+        - bottom3_analyzed: "Bottom 3 analisados"
+        - format_mix: "Performance por formato calculada"
+        - patterns: "Pelo menos 3 padroes identificados"
+      on_fail:
+        action: "Completar com benchmarks do setor"
+        max_retries: 1
+
+  # ============================================================
+  # PHASE 2: ESTRATEGIA DO MES
+  # ============================================================
+  - id: estrategia
+    name: "Phase 2 — Estrategia do Mes"
+    agent: rafael-kiso
+    duration: "10-15 min"
+    description: |
+      Definir estrategia do mes: tema central, revisao de pilares, KPIs,
+      datas especiais e coordenacao com Meta Ads. Aplica Unbound Marketing
+      para conectar conteudo organico com objetivos de negocio.
+
+    inputs:
+      - artifact: "diagnostico-{month}-{profile}.md"
+    outputs:
+      - artifact: "estrategia-{month}-{profile}.md"
+        location: "{output_dir}/estrategia-{month}-{profile}.md"
+
+    steps:
+      - define_theme:
+          description: "Definir tema central do mes"
+          elicit: true
+          questions:
+            - "Tem algum lancamento ou campanha prevista pro mes?"
+            - "Algum evento ou data especial relevante?"
+            - "Tem campanhas de Meta Ads rodando que o organico deve complementar?"
+            - "Algum tema especifico que quer explorar?"
+          on_missing: "Sugerir 3 temas baseados no momento do mercado"
+
+      - review_pillars:
+          description: "Revisar pilares de conteudo — manter, ajustar pesos ou trocar"
+          check: "Pilares atuais configurados no Content Hub"
+          action: |
+            Comparar pilares atuais com performance do diagnostico.
+            Se pilar com <5% do conteudo e baixo engajamento → sugerir substituicao.
+            Se pilar com alto engajamento mas pouca frequencia → sugerir aumento de peso.
+          elicit: true
+          question: "Pilares atuais OK ou quer ajustar?"
+
+      - set_kpis:
+          description: "Definir KPIs mensais baseados no diagnostico"
+          formula: "Target = performance_mes_anterior * (1 + crescimento_desejado)"
+          kpis:
+            - "Taxa de engajamento alvo (%)"
+            - "Alcance medio por post"
+            - "Crescimento de seguidores"
+            - "Salvamentos por post"
+            - "Compartilhamentos por post"
+
+      - coordinate_meta_ads:
+          description: "Coordenar com calendario de trafego pago"
+          conditional: "Se Meta Ads squad ativo e com campanhas no mes"
+          integration:
+            - "Campanhas ativas → criar conteudo organico complementar"
+            - "Periodos de escala → aumentar frequencia organica"
+            - "Lancamentos → alinhar narrativa"
+
+      - define_format_mix:
+          description: "Definir mix de formatos baseado no diagnostico"
+          based_on: "Performance por formato (Phase 1)"
+          output: "Porcentagem de Reels / Carrosseis / Posts / Stories"
+
+    checkpoint:
+      id: PIPE_002
+      name: "Estrategia Aprovada"
+      blocking: true
+      human_approval: true
+      criteria:
+        - theme_defined: "Tema central definido"
+        - pillars_reviewed: "Pilares revisados"
+        - kpis_set: "KPIs definidos"
+        - format_mix: "Mix de formatos definido"
+      on_fail:
+        action: "Ajustar baseado no feedback"
+        max_retries: 2
+
+  # ============================================================
+  # PHASE 3: ARQUITETURA NARRATIVA
+  # ============================================================
+  - id: narrativa
+    name: "Phase 3 — Arquitetura Narrativa"
+    agent: paulo-cuenca
+    duration: "10-15 min"
+    description: |
+      Paulo Cuenca estrutura a narrativa do mes usando o Metodo da Cordilheira.
+      Define arcos semanais, series de conteudo e distribuicao Crescer/Engajar/Vender.
+      Esta fase transforma a estrategia em uma HISTORIA que o perfil conta ao longo do mes.
+
+    inputs:
+      - artifact: "diagnostico-{month}-{profile}.md"
+      - artifact: "estrategia-{month}-{profile}.md"
+    outputs:
+      - artifact: "narrativa-{month}-{profile}.md"
+        location: "{output_dir}/narrativa-{month}-{profile}.md"
+
+    steps:
+      - map_theme_to_pillars:
+          description: "Mapear tema central nos pilares (Cordilheira)"
+          per_pillar:
+            - "Conexao com tema central"
+            - "Angulo/abordagem deste pilar no mes"
+            - "Formato mais adequado"
+            - "Quantidade de conteudos"
+
+      - define_weekly_arcs:
+          description: "Definir arco narrativo por semana"
+          structure:
+            week_1:
+              name: "Abertura"
+              focus: "Introduzir tema, gerar curiosidade, estabelecer premissa"
+            week_2:
+              name: "Aprofundamento"
+              focus: "Autoridade, dados, provas, mostrar dominio"
+            week_3:
+              name: "Engajamento"
+              focus: "Provocar debate, opiniao forte, compartilhamento"
+            week_4:
+              name: "Conversao"
+              focus: "CTA forte, resultados, prova social, fechar o mes"
+          customization: "Ajustar arcos se houver datas especiais ou campanhas"
+
+      - plan_series:
+          description: "Revisar series ativas e planejar episodios do mes"
+          evaluation:
+            - "Series ativas continuam? Ajustar?"
+            - "Nova serie justificada pelo tema?"
+          per_series:
+            - "Nome, conceito, formato, frequencia"
+            - "Episodios planejados para o mes"
+            - "Dia fixo de publicacao"
+
+      - distribute_cev:
+          description: "Distribuir Crescer/Engajar/Vender no mes"
+          framework:
+            crescer: "40-50% — Reels virais, hooks fortes, compartilhavel"
+            engajar: "30-40% — Stories, enquetes, bastidores, opinioes"
+            vender: "15-25% — CTAs diretos, cases, provas sociais"
+          adjustment: |
+            Perfil novo/crescendo: 60C/25E/15V
+            Perfil maduro: 35C/35E/30V
+            Pre-lancamento: 30C/30E/40V
+
+    checkpoint:
+      id: PIPE_003
+      name: "Narrativa Aprovada"
+      blocking: true
+      human_approval: true
+      criteria:
+        - pillars_mapped: "Pilares mapeados ao tema"
+        - arcs_defined: "4 arcos semanais definidos"
+        - series_planned: "Series planejadas"
+        - cev_distributed: "C/E/V distribuido"
+      on_fail:
+        action: "Ajustar narrativa"
+        max_retries: 2
+
+  # ============================================================
+  # PHASE 4: MONTAGEM DO CALENDARIO
+  # ============================================================
+  - id: calendario
+    name: "Phase 4 — Montagem do Calendario"
+    agent: rafael-kiso
+    duration: "15-20 min"
+    description: |
+      Montar calendario editorial dia a dia. Cada post recebe: data, formato, pilar,
+      objetivo (C/E/V), titulo/hook provisorio, brief de conteudo e horario.
+      O calendario e o CONTRATO do mes — cada linha vira um conteudo real.
+
+    inputs:
+      - artifact: "diagnostico-{month}-{profile}.md"
+      - artifact: "estrategia-{month}-{profile}.md"
+      - artifact: "narrativa-{month}-{profile}.md"
+    outputs:
+      - artifact: "calendario-{month}-{profile}.md"
+        location: "{output_dir}/calendario-{month}-{profile}.md"
+
+    steps:
+      - build_calendar_grid:
+          description: "Montar grade do calendario com todas as datas do mes"
+          per_post:
+            required_fields:
+              - "id: POST-{month}-{NN} (sequencial)"
+              - "data: DD/MM/AAAA"
+              - "dia_semana: seg/ter/qua/qui/sex/sab/dom"
+              - "formato: Reel | Carrossel | Post | Stories"
+              - "pilar: {nome do pilar}"
+              - "objetivo: Crescer | Engajar | Vender"
+              - "titulo: titulo/hook provisorio do post"
+              - "brief: 1-2 frases descrevendo o conteudo"
+              - "serie: nome da serie (se aplicavel)"
+              - "mudanca: que mudanca quer criar com o post"
+              - "publico: para quem especificamente"
+              - "assinatura: sim/nao (so o Ivan poderia ter criado?)"
+              - "horario: horario sugerido de publicacao"
+          rules:
+            - "Nunca repetir formato em dias consecutivos"
+            - "Reels nos dias de maior alcance historico"
+            - "Carrosseis nos dias de maior salvamento"
+            - "Respeitar peso dos pilares (ex: 30% Jornada Real = ~4 posts de 12)"
+            - "Series nos seus dias fixos (ex: sexta = CDR De Zero a 1M)"
+            - "Datas especiais tem prioridade sobre o calendario regular"
+
+      - validate_distribution:
+          description: "Validar que a distribuicao respeita a estrategia"
+          checks:
+            - "Mix de formatos dentro das porcentagens definidas (+/- 5%)"
+            - "Distribuicao C/E/V equilibrada"
+            - "Todos os pilares representados"
+            - "Series agendadas nos dias corretos"
+            - "Sem sobrecarga (max 1 post feed/dia, exceto datas especiais)"
+
+      - present_calendar:
+          description: "Apresentar calendario completo ao usuario"
+          elicit: true
+          format: |
+            ## Calendario Editorial — {Mes}/{Ano} — {perfil}
+
+            **Tema central:** {tema}
+            **Total de posts:** {N}
+            **Mix:** {N} Reels | {N} Carrosseis | {N} Posts
+
+            ### Semana 1 — {arco}
+            | Data | Formato | Pilar | Obj | Titulo | Brief |
+            |------|---------|-------|-----|--------|-------|
+            | ... | ... | ... | ... | ... | ... |
+
+            ### Semana 2 — {arco}
+            ...
+
+            Quer ajustar alguma coisa antes de comecar a producao?
+          blocking: true
+          human_approval: true
+
+    checkpoint:
+      id: PIPE_004
+      name: "Calendario Aprovado"
+      blocking: true
+      human_approval: true
+      criteria:
+        - all_days_filled: "Todos os posts planejados com campos completos"
+        - mix_respected: "Mix de formatos respeitado"
+        - cev_balanced: "C/E/V equilibrado"
+        - series_scheduled: "Series nos dias corretos"
+        - user_approved: "Usuario aprovou o calendario"
+      on_fail:
+        action: "Ajustar calendario"
+        max_retries: 3
+
+  # ============================================================
+  # PHASE 5: PRODUCAO DE CONTEUDO (BATCH)
+  # ============================================================
+  - id: producao
+    name: "Phase 5 — Producao de Conteudo"
+    agents: [brendan-kane, paulo-cuenca, leandro-ladeira, icaro-de-carvalho]
+    duration: "30-60 min (depende da quantidade de posts)"
+    description: |
+      Producao em lote de todos os conteudos do calendario. Cada post e roteado
+      para o agente correto baseado no formato. A producao gera roteiro completo
+      (Reels), copy de slides (Carrosseis), caption e hashtags para cada post.
+
+      ROTEAMENTO POR FORMATO:
+      - Reel → Brendan Kane (estrutura viral) → Leandro Ladeira (copy/caption)
+      - Carrossel → Paulo Cuenca (estrutura narrativa) → Leandro Ladeira (copy)
+      - Post estatico → Leandro Ladeira (copy direta)
+      - Stories → Icaro de Carvalho (sequencia) → Leandro Ladeira (copy)
+
+    inputs:
+      - artifact: "calendario-{month}-{profile}.md"
+      - artifact: "estrategia-{month}-{profile}.md"
+    outputs:
+      - artifact: "producao-{month}-{profile}/"
+        description: "Pasta com um arquivo por post: roteiro + copy + brief visual"
+
+    steps:
+      - batch_setup:
+          description: "Preparar fila de producao"
+          actions:
+            - "Listar todos os posts do calendario"
+            - "Classificar por formato"
+            - "Ordenar por data (mais proximo primeiro)"
+            - "Agrupar por agente responsavel"
+          output: "Fila de producao organizada"
+
+      - produce_reels:
+          agent: brendan-kane
+          description: "Produzir roteiros de todos os Reels do mes"
+          per_reel:
+            structure:
+              hook:
+                description: "3 opcoes de hook rankeadas"
+                duration: "0-3 segundos"
+                types: ["question", "statement", "visual", "pattern-interrupt"]
+              body:
+                beats:
+                  - "Beat 1: Setup (problema/contexto)"
+                  - "Beat 2: Tensao (aprofundamento)"
+                  - "Beat 3: Reveal (solucao/insight)"
+                retention: "Open loops + pattern disruption a cada 3-5s"
+              payoff:
+                description: "Entrega final — recompensa por assistir"
+              cta:
+                description: "Chamada nos ultimos 2-3s + caption"
+            script_format: |
+              ## Roteiro — {titulo}
+              **Duracao:** {15-60s}
+              **Estilo:** {educational|story|hot-take|tutorial}
+
+              ### HOOK (0-3s)
+              [FALA]: "{texto falado}"
+              [TELA]: "{texto overlay}"
+              [VISUAL]: {descricao da cena}
+
+              ### BEAT 1 — Setup ({Xs-Xs})
+              [FALA]: "..."
+              [TELA]: "..."
+              [VISUAL]: ...
+
+              ### BEAT 2 — Tensao ({Xs-Xs})
+              ...
+
+              ### BEAT 3 — Reveal ({Xs-Xs})
+              ...
+
+              ### CTA ({Xs-Xs})
+              [FALA]: "..."
+              [TELA]: "..."
+
+          handoff_to: leandro-ladeira
+          handoff_for: "Escrever caption do Reel"
+
+      - produce_carrosseis:
+          agent: paulo-cuenca
+          description: "Produzir estrutura de todos os Carrosseis do mes"
+          per_carrossel:
+            structure:
+              slide_1_capa:
+                rules: "Max 7 palavras, provocar curiosidade, sem spoiler"
+              slides_corpo:
+                count: "5-8 slides"
+                rules: "1 ideia/slide, progressao logica, dados quando possivel"
+              slide_final:
+                rules: "CTA claro, unico, acionavel"
+            output_format: |
+              ## Carrossel — {titulo}
+              **Total de slides:** {N}
+
+              ### Slide 1 (Capa)
+              **Headline:** "{texto da capa}"
+              **Visual:** {descricao}
+
+              ### Slide 2
+              **Titulo:** "{titulo do slide}"
+              **Corpo:** "{texto}"
+              **Visual:** {descricao}
+
+              ...
+
+              ### Slide {N} (CTA)
+              **CTA:** "{chamada}"
+              **Visual:** {descricao}
+
+          handoff_to: leandro-ladeira
+          handoff_for: "Refinar copy de cada slide + escrever caption"
+
+      - produce_captions:
+          agent: leandro-ladeira
+          description: "Escrever TODA a copy — captions, textos de slide, roteiro falado"
+          methodology: "VTSD (Vulnerabilidade, Transformacao, Sistema, Decisao) + Light Copy"
+          per_post:
+            caption:
+              structure: "Hook (1a linha) → Corpo (3-5 paragrafos) → CTA"
+              personal_tone: "Informal, direto, provocativo, girias, 1a pessoa"
+              agency_tone: "Consultivo, tecnico-acessivel, 1a pessoa plural"
+              length:
+                reel: "150-300 caracteres"
+                carrossel: "300-800 caracteres"
+                post: "500-1500 caracteres"
+            hashtags:
+              count: "3-5 max"
+              strategy: "1 nicho + 1 tema + 1 formato + 1 marca (se agencia)"
+              placement: "Primeiro comentario"
+            output_format: |
+              ## Copy — {titulo}
+
+              ### Caption
+              {copy completa}
+
+              ### Hashtags
+              {hashtags}
+
+              ### Textos em tela (se Reel)
+              {lista de textos overlay sincronizados}
+
+              ### Textos de slide (se Carrossel)
+              {texto por slide}
+
+      - review_batch:
+          agent: squad-conteudo-chief
+          description: "Revisao rapida de qualidade de todo o lote"
+          checklist_per_post:
+            - "Hook para o scroll? (sim/nao)"
+            - "Tom correto pro perfil? (sim/nao)"
+            - "CTA presente e claro? (sim/nao)"
+            - "Tamanho adequado ao formato? (sim/nao)"
+            - "Portugues correto? (sim/nao)"
+          scoring: "Score = checks_pass / total x 100"
+          thresholds:
+            publish: ">= 80%"
+            revise: "60-79%"
+            rewrite: "< 60%"
+
+    checkpoint:
+      id: PIPE_005
+      name: "Conteudo Produzido"
+      blocking: true
+      criteria:
+        - all_posts_produced: "Todos os posts do calendario tem roteiro/copy"
+        - all_captions_written: "Todas as captions escritas"
+        - quality_score: "Score medio >= 80%"
+        - hashtags_defined: "Hashtags definidas para cada post"
+      on_fail:
+        action: "Reescrever posts com score < 80%"
+        max_retries: 2
+        escalation: "Entregar com marcacoes de revisao"
+
+  # ============================================================
+  # PHASE 6: PRODUCAO VISUAL (CDR DESIGN)
+  # ============================================================
+  - id: visual
+    name: "Phase 6 — Producao Visual"
+    agent: cdr-design-chief
+    squad_integration: cdr-design
+    duration: "20-40 min (depende da quantidade)"
+    description: |
+      Handoff para o CDR Design Squad produzir os assets visuais:
+      - Carrosseis completos (slides renderizados)
+      - Capas de Reels
+      - Posts estaticos
+      O CDR Design usa o render engine (Playwright) para gerar imagens 1080x1080.
+    conditional: "Se usuario quer producao visual inclusa"
+
+    inputs:
+      - artifact: "producao-{month}-{profile}/"
+      - "CDR Brandbook (squads/cdr-design/data/cdr-brandbook.md)"
+    outputs:
+      - artifact: "visual-{month}-{profile}/"
+        description: "Assets visuais renderizados para cada post"
+
+    steps:
+      - identify_visual_needs:
+          description: "Listar posts que precisam de producao visual"
+          filter:
+            - "Carrosseis → precisam de slides renderizados"
+            - "Posts estaticos → precisam de arte"
+            - "Reels → capa opcional (thumbnail)"
+          output: "Lista de posts com necessidade visual"
+
+      - generate_design_briefs:
+          description: "Criar brief visual para cada post"
+          per_post:
+            - "Template sugerido (editorial, composite, bold-statement, etc.)"
+            - "Textos dos slides/capa"
+            - "Paleta de cores (CDR ou personalizada)"
+            - "Elementos visuais (icones, fotos, mockups)"
+            - "Referencia de estilo (se houver)"
+
+      - render_assets:
+          description: "Renderizar assets via CDR Design pipeline"
+          command: "Acionar CDR Design Chief para cada brief"
+          integration: |
+            Para cada carrossel:
+            1. Gerar HTML/CSS com o render engine
+            2. Screenshot via Playwright 1080x1080
+            3. Salvar em output/visual-{month}/
+
+      - review_visuals:
+          description: "Revisar assets visuais contra brandbook"
+          checklist:
+            - "Paleta CDR respeitada"
+            - "Tipografia correta"
+            - "Legibilidade no mobile"
+            - "Consistencia entre slides"
+            - "CTA visual no ultimo slide"
+
+    checkpoint:
+      id: PIPE_006
+      name: "Visuais Aprovados"
+      blocking: false
+      criteria:
+        - assets_rendered: "Todos os assets visuais renderizados"
+        - brandbook_compliant: "Conformidade com brandbook"
+        - mobile_readable: "Legivel no mobile"
+      on_fail:
+        action: "Rerender com ajustes"
+        max_retries: 2
+
+  # ============================================================
+  # PHASE 7: PUBLICACAO NO CONTENT HUB
+  # ============================================================
+  - id: publicacao
+    name: "Phase 7 — Publicacao no Content Hub"
+    agent: rafael-kiso
+    duration: "10-15 min"
+    description: |
+      Criar/atualizar todos os posts no Content Hub com as informacoes completas:
+      titulo, formato, pilar, data, perfil, mudanca, publico, assinatura,
+      e preencher os campos do framework (hook, problema, solucao, prova, CTA)
+      com o conteudo produzido na Phase 5.
+
+    inputs:
+      - artifact: "calendario-{month}-{profile}.md"
+      - artifact: "producao-{month}-{profile}/"
+    outputs:
+      - "Posts criados/atualizados no Content Hub"
+
+    steps:
+      - create_posts_in_hub:
+          description: "Criar cada post no calendario do Content Hub"
+          tool: "playwright"
+          per_post:
+            fields:
+              - "titulo: titulo do post"
+              - "formato: Reel | Carrossel | Post | Story"
+              - "pilar: pilar de conteudo"
+              - "data: data agendada"
+              - "perfil: perfil social vinculado"
+              - "mudanca: que mudanca quer criar"
+              - "publico: para quem especificamente"
+              - "assinatura: checkbox (so Ivan poderia ter criado?)"
+          url: "{content_hub_url}/calendar"
+
+      - fill_framework_fields:
+          description: "Preencher campos do framework de cada post"
+          tool: "playwright"
+          per_post:
+            navigate_to: "pagina de detalhes do post"
+            fields:
+              reel:
+                - "hook: hook do roteiro (primeiros 3s)"
+                - "problema: problema/dor abordado"
+                - "framework: solucao/framework apresentado"
+                - "prova: dados/numeros/case"
+                - "cta: chamada para acao"
+                - "caption: caption completa"
+                - "hashtags: hashtags selecionadas"
+              carrossel:
+                - "hook: headline da capa"
+                - "problema: problema abordado"
+                - "framework: estrutura dos slides"
+                - "prova: dados/evidencias"
+                - "cta: CTA do ultimo slide"
+                - "caption: caption completa"
+                - "hashtags: hashtags"
+          save: "Clicar Salvar apos preencher cada post"
+
+      - verify_hub_state:
+          description: "Verificar estado final do calendario no Content Hub"
+          tool: "playwright"
+          actions:
+            - "Filtrar por perfil no calendario"
+            - "Contar posts — deve bater com o calendario"
+            - "Verificar distribuicao por pilar"
+            - "Confirmar que todos tem perfil vinculado"
+
+    checkpoint:
+      id: PIPE_007
+      name: "Content Hub Atualizado"
+      blocking: true
+      criteria:
+        - posts_created: "Todos os posts criados no Content Hub"
+        - framework_filled: "Campos do framework preenchidos"
+        - profile_assigned: "Perfil vinculado em todos os posts"
+        - count_matches: "Quantidade de posts no Hub = calendario"
+      on_fail:
+        action: "Identificar e corrigir posts faltantes"
+        max_retries: 2
+
+# ============================================================
+# QUALITY GATE FINAL
+# ============================================================
+quality_gate:
+  id: PIPE_QG_FINAL
+  name: "Pipeline Quality Gate"
+  agent: squad-conteudo-chief
+  blocking: true
+  criteria:
+    completeness:
+      - "Diagnostico completo com dados reais"
+      - "Estrategia aprovada pelo usuario"
+      - "Narrativa com arcos semanais coerentes"
+      - "Calendario completo e aprovado"
+      - "Copy/roteiro produzido para cada post"
+      - "Posts criados no Content Hub"
+    quality:
+      - "Score medio de qualidade >= 80%"
+      - "Tom correto para o perfil em todos os posts"
+      - "CTA presente em todos os posts"
+      - "Mix de formatos respeitado"
+      - "Pilares equilibrados"
+    consistency:
+      - "Calendario alinhado com estrategia"
+      - "Narrativa coerente ao longo do mes"
+      - "Series com frequencia e formato consistentes"
+      - "Datas especiais contempladas"
+  on_fail:
+    action: "Listar items falhantes e corrigir"
+    max_retries: 2
+    escalation: "Entregar com lista de pendencias documentadas"
+
+  final_report: |
+    ## Pipeline Mensal Completo — {Mes}/{Ano}
+
+    **Perfil:** {perfil}
+    **Total de posts:** {N}
+    **Mix:** {N} Reels | {N} Carrosseis | {N} Posts
+    **Score medio de qualidade:** {score}%
+
+    ### Entregas:
+    - [x] Diagnostico: {output_dir}/diagnostico-{month}-{profile}.md
+    - [x] Estrategia: {output_dir}/estrategia-{month}-{profile}.md
+    - [x] Narrativa: {output_dir}/narrativa-{month}-{profile}.md
+    - [x] Calendario: {output_dir}/calendario-{month}-{profile}.md
+    - [x] Producao: {output_dir}/producao-{month}-{profile}/
+    - [x] Content Hub: {N} posts criados/atualizados
+
+    ### Proximos passos:
+    - [ ] Gravar Reels conforme roteiros
+    - [ ] Aprovar artes visuais dos Carrosseis
+    - [ ] Publicar conforme calendario (horarios sugeridos)
+    - [ ] Monitorar metricas semanalmente
+    - [ ] Rodar *pipeline-mensal pro proximo mes
+
+# ============================================================
+# GLOBAL ERROR HANDLING
+# ============================================================
+error_handling:
+  global:
+    timeout_per_phase: "30 min"
+    total_timeout: "180 min"
+    on_timeout: "Salvar progresso, entregar o que esta pronto"
+    on_crash: "Recuperar do ultimo checkpoint passado"
+    on_user_disconnect: "Salvar estado completo em arquivo de sessao"
+
+  escalation_chain:
+    level_1: "Agente da fase tenta resolver"
+    level_2: "Content Lab Chief media"
+    level_3: "Simplificar (reduzir quantidade, focar em 2 pilares)"
+    level_4: "Entregar parcial (calendario + briefs, sem copy completa)"
+
+  recovery:
+    save_state: true
+    state_file: "{output_dir}/pipeline-state-{month}-{profile}.yaml"
+    resume_command: "*pipeline-mensal --resume"
+    resume_from: "ultimo checkpoint passado"
+
+# ============================================================
+# INTEGRACAO COM OUTROS SQUADS
+# ============================================================
+integrations:
+  cdr_design:
+    squad: "cdr-design"
+    trigger: "Phase 6 — quando carrosseis/posts precisam de arte"
+    handoff: "Brief visual com textos, paleta e template"
+    return: "Assets renderizados 1080x1080"
+
+  meta_ads:
+    squad: "meta-ads"
+    trigger: "Phase 2 — coordenacao de campanhas"
+    query: "Calendario de campanhas do mes"
+    alignment: "Conteudo organico complementa trafego pago"
+
+  cdr_strategy:
+    squad: "cdr-strategy"
+    trigger: "Phase 2 — alinhamento com objetivos de negocio"
+    query: "Metas de faturamento, posicionamento, novos servicos"
+    alignment: "Conteudo suporta estrategia geral do negocio"
+
+  content_hub:
+    type: "webapp"
+    url: "https://cdr-content-hub.vercel.app"
+    tool: "playwright"
+    operations:
+      - "Criar posts no calendario"
+      - "Preencher campos do framework"
+      - "Atualizar pilares (Settings)"
+      - "Consultar metricas"
+
+# ============================================================
+# RESUMO DOS AGENTES POR FASE
+# ============================================================
+agent_routing:
+  phase_1_diagnostico: rafael-kiso
+  phase_2_estrategia: rafael-kiso
+  phase_3_narrativa: paulo-cuenca
+  phase_4_calendario: rafael-kiso
+  phase_5_producao:
+    reels_structure: brendan-kane
+    carrossel_structure: paulo-cuenca
+    stories_structure: icaro-de-carvalho
+    all_copy: leandro-ladeira
+    batch_review: squad-conteudo-chief
+  phase_6_visual: cdr-design-chief
+  phase_7_publicacao: rafael-kiso
+  quality_gate: squad-conteudo-chief

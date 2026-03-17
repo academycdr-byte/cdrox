@@ -1,0 +1,772 @@
+# Squad Conteudo — Growth Plan (Crescimento Organico)
+# Workflow para diagnostico e plano de crescimento organico complementar ao trafego pago
+
+name: growth-plan
+version: "1.0"
+description: "Workflow completo de crescimento organico para Instagram — diagnostico, estrategia, otimizacao de conteudo, plano de engajamento e plano de acao de 30 dias"
+squad: squad-conteudo
+
+trigger:
+  commands: ["*crescer", "*growth-plan", "*plano-crescimento"]
+  keywords: ["crescer perfil", "crescimento organico", "ganhar seguidores", "aumentar alcance", "crescer no instagram"]
+
+# ============================================================
+# PHASE 1: DIAGNOSTICO DE CRESCIMENTO
+# ============================================================
+phases:
+  - id: diagnostico
+    name: "Phase 1 — Diagnostico de Crescimento"
+    agent: hyeser-souza
+    duration: "15-20 min"
+    description: |
+      Hyeser Souza analisa o estado atual do perfil sob a otica de crescimento organico.
+      Avalia metricas de distribuicao, qualidade da audiencia, performance do algoritmo
+      e identifica os principais gargalos de crescimento usando a metodologia Codigo 010K.
+    inputs:
+      - "Perfil (pessoal @ivanfurtado.cdr ou agencia @cdrgroup.assessoria)"
+      - "Metricas do perfil (se disponiveis)"
+      - "Historico de crescimento dos ultimos 3 meses"
+    outputs:
+      - artifact: "diagnostico-crescimento-{profile}.md"
+        description: "Diagnostico completo de crescimento com gargalos e oportunidades"
+      - artifact: "metricas-baseline-{profile}.md"
+        description: "Metricas baseline para comparacao futura"
+
+    steps:
+      - identify_profile:
+          description: "Confirmar perfil e coletar dados iniciais"
+          elicit: true
+          questions:
+            - "Qual perfil vamos analisar? @ivanfurtado.cdr ou @cdrgroup.assessoria?"
+            - "Quantos seguidores atualmente?"
+            - "Qual a taxa de engajamento atual? (ou alcance medio por post)"
+            - "Qual o objetivo de crescimento? (numero de seguidores, engajamento, alcance)"
+            - "Em quanto tempo? (30 dias, 60 dias, 90 dias)"
+            - "Usa trafego pago para o perfil? (Meta Ads direcionando pro perfil)"
+            - "Frequencia atual de postagem? (posts/semana)"
+            - "Faz Stories diariamente?"
+          on_missing: "Estimar baseado em benchmarks do setor para e-commerce/agencia"
+          blocking: true
+
+      - analyze_distribution_metrics:
+          description: "Analisar metricas de distribuicao do algoritmo"
+          metrics:
+            reach:
+              description: "Alcance total e por post"
+              analysis:
+                - "Alcance medio por post (ultimos 30 posts)"
+                - "Alcance de seguidores vs nao seguidores (%)"
+                - "Alcance via Explorar vs Feed vs Reels (%)"
+                - "Tendencia de alcance (crescendo, estavel, caindo)"
+              benchmark:
+                healthy: "Alcance nao-seguidores > 30% do total"
+                warning: "Alcance nao-seguidores 10-30% do total"
+                critical: "Alcance nao-seguidores < 10% do total"
+            engagement:
+              description: "Engajamento real (nao vanity metrics)"
+              analysis:
+                - "Taxa de engajamento = (curtidas + comentarios + compartilhamentos + salvamentos) / alcance"
+                - "Distribuicao: curtidas vs comentarios vs compartilhamentos vs salvamentos"
+                - "Engajamento por formato (Reel vs Carrossel vs Post)"
+                - "Engajamento por pilar de conteudo"
+              benchmark:
+                healthy: "> 3% engagement rate"
+                warning: "1.5-3% engagement rate"
+                critical: "< 1.5% engagement rate"
+            saves_shares:
+              description: "Salvamentos e compartilhamentos (sinais fortes pro algoritmo)"
+              analysis:
+                - "Taxa de salvamento por post"
+                - "Taxa de compartilhamento por post"
+                - "Tipos de conteudo com mais saves/shares"
+              benchmark:
+                healthy: "Save rate > 3%, Share rate > 1%"
+                warning: "Save rate 1-3%, Share rate 0.5-1%"
+                critical: "Save rate < 1%, Share rate < 0.5%"
+
+      - analyze_audience_quality:
+          description: "Avaliar qualidade da audiencia atual"
+          metrics:
+            - "Seguidores ativos vs inativos (% que engaja)"
+            - "Crescimento organico vs crescimento via ads"
+            - "Demografica da audiencia (idade, localizacao, genero)"
+            - "Horarios de maior atividade da audiencia"
+            - "Seguidores fantasma (estimativa)"
+          assessment:
+            healthy: "Seguidores ativos > 30%, crescimento organico > 50%"
+            warning: "Seguidores ativos 15-30%, crescimento organico 25-50%"
+            critical: "Seguidores ativos < 15% — considerar limpeza de audiencia"
+
+      - analyze_algorithm_signals:
+          description: "Avaliar sinais que o algoritmo usa para distribuir conteudo"
+          signals:
+            positive:
+              - "Tempo de visualizacao em Reels (watch-through rate)"
+              - "Compartilhamentos e salvamentos"
+              - "Comentarios com mais de 4 palavras"
+              - "DMs geradas pelo conteudo"
+              - "Tempo no perfil apos ver um post"
+              - "Seguir apos ver conteudo"
+            negative:
+              - "Scroll rapido (nao assistir Reel completo)"
+              - "Unfollow apos ver conteudo"
+              - "Hide post / nao interessado"
+              - "Baixa taxa de conclusao de Reels"
+              - "Nenhuma interacao (ver e nao fazer nada)"
+          output: "Balanco de sinais positivos vs negativos"
+
+      - identify_growth_bottlenecks:
+          description: "Identificar os principais gargalos de crescimento"
+          categories:
+            discovery:
+              description: "Problemas para ser descoberto por nao-seguidores"
+              symptoms: ["Baixo alcance de nao-seguidores", "Pouco alcance via Explorar", "Reels com pouca distribuicao"]
+            retention:
+              description: "Problemas para reter novos seguidores"
+              symptoms: ["Alto unfollow rate", "Baixo engajamento de novos seguidores", "Perfil visitado mas nao seguido"]
+            engagement:
+              description: "Problemas para engajar a audiencia existente"
+              symptoms: ["Engajamento caindo", "Poucos comentarios", "Baixa taxa de conclusao de Stories"]
+            conversion:
+              description: "Problemas para converter engajamento em acao"
+              symptoms: ["Cliques no link baixos", "Poucas DMs", "CTAs ignorados"]
+          output: "Top 3 gargalos priorizados por impacto"
+
+    checkpoint:
+      id: SC_GROWTH_001
+      name: "Diagnostico Completo"
+      blocking: true
+      criteria:
+        - profile_analyzed: "Perfil analisado com metricas reais ou estimadas"
+        - distribution_assessed: "Metricas de distribuicao avaliadas"
+        - audience_quality_assessed: "Qualidade da audiencia avaliada"
+        - algorithm_signals_analyzed: "Sinais do algoritmo analisados"
+        - bottlenecks_identified: "Top 3 gargalos de crescimento identificados"
+        - baseline_documented: "Metricas baseline documentadas"
+      on_fail:
+        action: "Completar analises faltantes com estimativas"
+        max_retries: 2
+        escalation: "Diagnostico com dados parciais + benchmarks do setor"
+
+    error_handling:
+      no_metrics: "Usar benchmarks: e-commerce pessoal 2-4% ER, agencia 1-3% ER"
+      no_history: "Analisar apenas ultimos 10-15 posts disponiveis"
+      mixed_signals: "Priorizar metricas de distribuicao (alcance + saves/shares)"
+
+  # ============================================================
+  # PHASE 2: ESTRATEGIA DE CRESCIMENTO
+  # ============================================================
+  - id: estrategia
+    name: "Phase 2 — Estrategia de Crescimento"
+    agents: [hyeser-souza, rafael-kiso]
+    duration: "15-20 min"
+    description: |
+      Hyeser Souza define as acoes de crescimento e Rafael Kiso alinha
+      a estrategia de conteudo para maximizar distribuicao organica.
+      Combinam Codigo 010K com Unbound Marketing para criar um plano
+      que complementa (nao compete com) o trafego pago.
+    inputs:
+      - artifact: "diagnostico-crescimento-{profile}.md"
+      - artifact: "metricas-baseline-{profile}.md"
+    outputs:
+      - artifact: "estrategia-crescimento-{profile}.md"
+        description: "Estrategia de crescimento com acoes priorizadas"
+
+    steps:
+      - define_growth_actions:
+          agent: hyeser-souza
+          description: "Definir acoes de crescimento baseadas nos gargalos"
+          per_bottleneck:
+            discovery_actions:
+              - "Otimizar Reels para Explorar (hooks fortes, retencao alta)"
+              - "Usar trending audios estrategicamente (1-2x por semana)"
+              - "Colaboracoes com perfis do mesmo nicho (collab posts)"
+              - "SEO do Instagram (palavras-chave no nome, bio, captions, alt text)"
+              - "Conteudo compartilhavel (memes de nicho, infograficos, dados chocantes)"
+            retention_actions:
+              - "Bio otimizada (proposta de valor em 1 linha)"
+              - "Highlights organizados (prova social, servicos, bastidores)"
+              - "Grid coerente e atrativo (primeiras 9 fotos)"
+              - "Conteudo consistente em tema e frequencia"
+              - "Stories diarios (manter presenca no topo do feed)"
+            engagement_actions:
+              - "Responder TODOS os comentarios em ate 1 hora"
+              - "Stories com stickers interativos diarios"
+              - "Caixinha de perguntas 2x/semana"
+              - "Criar enquetes que geram debate"
+              - "DMs estrategicas (agradecer novo seguidor, responder stories)"
+            conversion_actions:
+              - "CTAs claros e variados em cada post"
+              - "Link na bio otimizado (linktr.ee ou similar)"
+              - "Stories de venda 1-2x/semana"
+              - "Sequencias de Stories que levam ao CTA"
+
+      - align_content_strategy:
+          agent: rafael-kiso
+          description: "Alinhar estrategia de conteudo para maximizar crescimento"
+          adjustments:
+            format_mix:
+              description: "Ajustar mix de formatos para crescimento"
+              growth_oriented:
+                reels: "50-60% (principal vetor de discovery)"
+                carrosseis: "20-25% (salvamentos + educacao)"
+                stories: "diario (engajamento + retencao)"
+                posts: "10-15% (posicionamento)"
+            content_themes:
+              description: "Priorizar temas com alto potencial de compartilhamento"
+              high_share:
+                - "Conteudo contra-intuitivo (mitos vs verdades)"
+                - "Dados surpreendentes (numeros que chocam)"
+                - "Tutoriais rapidos (how-to em 60s)"
+                - "Opinioes fortes (take polemico com dados)"
+            posting_optimization:
+              description: "Otimizar timing e frequencia"
+              rules:
+                - "Postar no horario de pico da audiencia (dados do diagnostico)"
+                - "Nao postar mais de 1x/dia no feed (saturacao)"
+                - "Reels no horario de maior alcance (geralmente 18-20h)"
+                - "Stories distribuidos ao longo do dia"
+
+      - organic_vs_paid_synergy:
+          description: "Definir sinergia entre organico e pago"
+          strategy: |
+            Organico e pago NAO competem — se complementam:
+
+            Organico → Pago:
+            - Posts com alto engajamento organico → impulsionar com budget
+            - Conteudo que gera saves → base para lookalike audience
+            - Perfil forte → melhor custo no trafego pago (credibilidade)
+
+            Pago → Organico:
+            - Campanha de seguidores → audiencia para engajar organicamente
+            - Ads com engajamento → boost no perfil como um todo
+            - Retargeting baseado em engajamento organico
+          recommendations:
+            - "Impulsionar 1-2 posts organicos de alta performance por semana (R$20-50)"
+            - "Criar publico personalizado de engajadores do perfil para remarketing"
+            - "Alinhar narrativa organica com campanhas pagas ativas"
+
+      - set_growth_targets:
+          description: "Definir metas de crescimento realistas para 30 dias"
+          targets:
+            followers:
+              description: "Meta de crescimento de seguidores"
+              calculation: |
+                Crescimento saudavel: 5-15% ao mes (dependendo do tamanho)
+                < 5k seguidores: 15-25% possivel
+                5k-20k: 10-15% possivel
+                20k-100k: 5-10% possivel
+                100k+: 2-5% possivel
+            engagement_rate:
+              description: "Meta de taxa de engajamento"
+              target: "Aumentar 0.5-1% sobre baseline"
+            reach:
+              description: "Meta de alcance medio por post"
+              target: "Aumentar 20-30% sobre baseline"
+            saves_shares:
+              description: "Meta de salvamentos e compartilhamentos"
+              target: "Aumentar 50% sobre baseline"
+
+    checkpoint:
+      id: SC_GROWTH_002
+      name: "Estrategia Definida"
+      blocking: true
+      criteria:
+        - actions_defined: "Acoes de crescimento definidas por gargalo"
+        - content_aligned: "Estrategia de conteudo alinhada para crescimento"
+        - organic_paid_synergy: "Sinergia organico x pago definida"
+        - targets_set: "Metas de 30 dias definidas com numeros"
+        - format_mix_adjusted: "Mix de formatos ajustado para crescimento"
+      on_fail:
+        action: "Completar acoes ou metas faltantes"
+        max_retries: 2
+        escalation: "Usar defaults de metas e acoes padrao do Codigo 010K"
+
+    error_handling:
+      unrealistic_targets: "Recalibrar baseado no tamanho do perfil e historico"
+      no_paid_budget: "Focar 100% em crescimento organico, sem sinergia com ads"
+      too_many_actions: "Priorizar top 5 acoes de maior impacto"
+
+  # ============================================================
+  # PHASE 3: OTIMIZACAO DE CONTEUDO
+  # ============================================================
+  - id: otimizacao
+    name: "Phase 3 — Otimizacao de Conteudo para Crescimento"
+    agents: [hyeser-souza, rafael-kiso]
+    duration: "10-15 min"
+    description: |
+      Otimizar todos os elementos do conteudo para maximizar distribuicao organica:
+      mix de formatos, horarios, hashtags, hooks, SEO do Instagram e bio.
+    inputs:
+      - artifact: "diagnostico-crescimento-{profile}.md"
+      - artifact: "estrategia-crescimento-{profile}.md"
+    outputs:
+      - artifact: "otimizacao-conteudo-{profile}.md"
+        description: "Guia de otimizacao com regras por formato, timing e hashtags"
+
+    steps:
+      - optimize_reels:
+          agent: hyeser-souza
+          description: "Otimizar Reels para maximizar distribuicao no Explorar"
+          rules:
+            hook:
+              - "Primeiros 1.5 segundos decidem se a pessoa assiste"
+              - "Movimento nos primeiros frames (nunca tela parada)"
+              - "Texto em tela grande e legivel no primeiro segundo"
+              - "Pergunta ou afirmacao chocante na abertura"
+            retention:
+              - "Target: > 50% watch-through rate"
+              - "Open loops a cada 5-7 segundos"
+              - "Mudanca de ritmo/angulo a cada 3-5 segundos"
+              - "Duracao ideal: 15-30s para viral, 30-60s para educativo"
+            optimization:
+              - "Usar trending audio quando relevante (boost de distribuicao)"
+              - "Publicar diretamente na aba Reels (nao como story)"
+              - "Caption com palavras-chave do tema (SEO)"
+              - "Thumbnail customizada (nao frame automatico)"
+              - "Compartilhar no feed + stories apos publicar"
+
+      - optimize_carrosseis:
+          agent: rafael-kiso
+          description: "Otimizar Carrosseis para maximizar salvamentos"
+          rules:
+            cover:
+              - "Headline com numero ou pergunta (gera curiosidade)"
+              - "Contraste alto entre texto e fundo"
+              - "Fonte grande e legivel no mobile"
+            content:
+              - "7-10 slides (sweet spot para Instagram)"
+              - "1 ideia por slide (nao sobrecarregar)"
+              - "Ultimo slide com CTA + 'salva pra consultar depois'"
+              - "Dados numericos destacados (boost de credibilidade)"
+            optimization:
+              - "Alt text descritivo em cada slide (SEO)"
+              - "Caption longa com valor adicional (aumenta tempo no post)"
+              - "Primeiro comentario com hashtags"
+
+      - optimize_posting_schedule:
+          description: "Otimizar horarios e frequencia de publicacao"
+          analysis:
+            - "Identificar top 3 horarios por alcance (dados do diagnostico)"
+            - "Testar horarios diferentes por 2 semanas"
+            - "Nao postar mais de 1x/dia no feed"
+            - "Stories: espalhar ao longo do dia (manha, tarde, noite)"
+          recommendations:
+            personal:
+              feed: "18h-20h (pico de uso do publico)"
+              stories: "8h, 12h, 17h, 21h"
+              frequency: "4-5 posts/semana"
+            agency:
+              feed: "10h-12h ou 17h-19h (horario comercial)"
+              stories: "9h, 14h, 17h"
+              frequency: "3-4 posts/semana"
+
+      - optimize_hashtags:
+          description: "Otimizar estrategia de hashtags"
+          strategy: |
+            Instagram 2024/2025 — menos hashtags, mais qualidade:
+            - 3-5 hashtags por post (nao mais que isso)
+            - Palavras-chave na caption > hashtags (SEO nativo)
+            - Hashtags no primeiro comentario (nao na caption)
+          selection:
+            - "1 hashtag de nicho especifico (< 100k posts)"
+            - "1 hashtag de tema (100k-500k posts)"
+            - "1 hashtag de formato (< 500k posts)"
+            - "1 hashtag de marca (se agencia)"
+          rotation: "Variar hashtags entre posts — nunca repetir o mesmo set"
+
+      - optimize_bio_and_profile:
+          description: "Otimizar bio e perfil para conversao de visitantes em seguidores"
+          elements:
+            name_field:
+              description: "Nome no Instagram (searchable)"
+              rule: "Incluir keyword principal: 'Ivan Furtado | E-commerce' ou 'CDR Group | Assessoria'"
+            bio:
+              description: "Bio em 150 caracteres"
+              structure:
+                - "Linha 1: Quem voce e (proposta de valor)"
+                - "Linha 2: O que voce entrega (beneficio)"
+                - "Linha 3: Prova social ou credencial"
+                - "Linha 4: CTA (link na bio)"
+            highlights:
+              description: "Destaques organizados"
+              recommended: ["Cases/Resultados", "Servicos", "Bastidores", "Depoimentos", "FAQ"]
+            link:
+              description: "Link na bio otimizado"
+              options: ["Linktr.ee", "Taplink", "Stan.store", "Site proprio"]
+
+      - optimize_instagram_seo:
+          description: "Aplicar SEO nativo do Instagram"
+          elements:
+            - "Nome do perfil com keyword principal"
+            - "Bio com keywords relevantes"
+            - "Captions com palavras-chave (Instagram indexa texto)"
+            - "Alt text descritivo em todas as imagens"
+            - "Hashtags como complemento (nao substituto de keywords)"
+            - "Localizacao quando relevante"
+          methodology: |
+            Instagram Search funciona como mini Google:
+            - Algoritmo busca keywords no nome, bio, captions e hashtags
+            - Conteudo com keywords relevantes aparece na busca
+            - Alt text ajuda na classificacao do conteudo
+
+    checkpoint:
+      id: SC_GROWTH_003
+      name: "Otimizacao Definida"
+      blocking: true
+      criteria:
+        - reels_optimized: "Regras de otimizacao de Reels definidas"
+        - carrosseis_optimized: "Regras de otimizacao de Carrosseis definidas"
+        - schedule_optimized: "Horarios e frequencia otimizados"
+        - hashtags_strategy: "Estrategia de hashtags definida"
+        - bio_optimized: "Bio e perfil otimizados (ou com recomendacoes)"
+        - seo_applied: "SEO nativo do Instagram planejado"
+      on_fail:
+        action: "Completar areas de otimizacao faltantes"
+        max_retries: 1
+        escalation: "Focar nas 3 otimizacoes de maior impacto"
+
+    error_handling:
+      no_data_for_timing: "Usar defaults de horario (18-20h pessoal, 10-12h agencia)"
+      profile_already_optimized: "Focar em otimizacao de conteudo, nao de perfil"
+
+  # ============================================================
+  # PHASE 4: PLANO DE ENGAJAMENTO
+  # ============================================================
+  - id: engajamento
+    name: "Phase 4 — Plano de Engajamento & Comunidade"
+    agent: hyeser-souza
+    duration: "10-15 min"
+    description: |
+      Hyeser Souza define o plano de engajamento ativo: interacao com a audiencia,
+      colaboracoes, community building e estrategias de retencao de novos seguidores.
+      Crescimento sustentavel = discovery + retencao + engajamento ativo.
+    inputs:
+      - artifact: "diagnostico-crescimento-{profile}.md"
+      - artifact: "estrategia-crescimento-{profile}.md"
+    outputs:
+      - artifact: "plano-engajamento-{profile}.md"
+        description: "Plano de engajamento ativo com rotinas diarias e semanais"
+
+    steps:
+      - daily_engagement_routine:
+          description: "Definir rotina diaria de engajamento ativo"
+          routine:
+            morning:
+              duration: "15 min"
+              actions:
+                - "Responder todos os comentarios do dia anterior"
+                - "Responder DMs pendentes"
+                - "Postar 2-3 Stories de abertura do dia"
+            afternoon:
+              duration: "10 min"
+              actions:
+                - "Engajar em 10-15 posts do nicho (comentarios genuinos)"
+                - "Responder Stories de seguidores relevantes"
+                - "Postar 1-2 Stories de conteudo"
+            evening:
+              duration: "10 min"
+              actions:
+                - "Verificar performance do post do dia"
+                - "Postar Stories noturnos (mais pessoais)"
+                - "Responder comentarios do post do dia"
+          total: "35 min/dia de engajamento ativo"
+          rule: "Consistencia > quantidade. Melhor 30 min todo dia do que 2h uma vez por semana"
+
+      - weekly_engagement_tactics:
+          description: "Definir taticas semanais de engajamento"
+          tactics:
+            caixinha_de_perguntas:
+              frequency: "2x/semana"
+              strategy: "Perguntar sobre dores do publico → gerar conteudo a partir das respostas"
+            enquetes:
+              frequency: "3x/semana"
+              strategy: "Enquetes que geram debate (A vs B, concordo vs discordo)"
+            lives:
+              frequency: "1x/semana ou quinzenal"
+              strategy: "Live tematica com Q&A, bastidores ou analise ao vivo"
+              conditional: "Se o perfil tem audiencia para live (> 1000 seguidores)"
+            dm_strategy:
+              frequency: "Diario"
+              strategy: |
+                Responder TODA DM em ate 2h
+                Agradecer novos seguidores (primeiros 100/dia)
+                Enviar conteudo exclusivo para seguidores mais engajados
+
+      - collaboration_plan:
+          description: "Planejar colaboracoes para crescimento cruzado"
+          types:
+            collab_posts:
+              description: "Posts colaborativos (tag de collab do Instagram)"
+              target: "1-2 por mes com perfis do mesmo nicho e tamanho similar"
+              criteria:
+                - "Mesmo nicho ou nicho complementar"
+                - "Tamanho similar (0.5x a 2x seu tamanho)"
+                - "Audiencia com sobreposicao > 20%"
+                - "Valores alinhados"
+            mentions_cruzadas:
+              description: "Mencoes mutuas em Stories"
+              frequency: "1-2x/semana com parceiros de conteudo"
+            guest_content:
+              description: "Conteudo como convidado em perfis maiores"
+              strategy: "Oferecer valor antes de pedir: compartilhar insights, dados exclusivos"
+
+      - community_building:
+          description: "Construir senso de comunidade no perfil"
+          elements:
+            vocabulary:
+              description: "Vocabulario proprio da comunidade"
+              examples: ["Expressoes recorrentes", "Apelido para a audiencia", "Hashtag da comunidade"]
+            rituals:
+              description: "Rituais recorrentes que a audiencia espera"
+              examples: ["Caixinha toda quarta", "Resultado da semana toda sexta", "Live toda segunda"]
+            recognition:
+              description: "Reconhecer membros ativos da comunidade"
+              methods: ["Repostar Stories de seguidores", "Responder com video", "Mencionar em posts"]
+            exclusivity:
+              description: "Criar senso de pertencimento"
+              methods: ["Close friends com conteudo exclusivo", "Grupo de WhatsApp/Telegram", "Conteudo 'so pra quem segue'"]
+
+      - retention_strategy:
+          description: "Estrategia para reter novos seguidores"
+          first_48h:
+            description: "As primeiras 48h apos seguir sao criticas"
+            actions:
+              - "Story de boas-vindas no Close Friends"
+              - "DM de agradecimento (se volume permitir)"
+              - "Conteudo de alto valor nos primeiros dias (primeiro impressao)"
+          ongoing:
+            - "Manter frequencia consistente (nao sumir por dias)"
+            - "Variar formatos para atender diferentes preferencias"
+            - "Conteudo que gera conversa (nao apenas broadcasting)"
+            - "Mostrar personalidade (nao ser generico)"
+
+    checkpoint:
+      id: SC_GROWTH_004
+      name: "Plano de Engajamento Pronto"
+      blocking: true
+      criteria:
+        - daily_routine_defined: "Rotina diaria de engajamento definida"
+        - weekly_tactics_planned: "Taticas semanais planejadas"
+        - collaborations_planned: "Plano de colaboracoes com criterios"
+        - community_elements_defined: "Elementos de comunidade definidos"
+        - retention_strategy_set: "Estrategia de retencao para novos seguidores"
+      on_fail:
+        action: "Simplificar rotina de engajamento"
+        max_retries: 1
+        escalation: "Focar apenas em rotina diaria + 1 tatica semanal"
+
+    error_handling:
+      no_time_for_engagement: "Definir rotina minima de 15 min/dia (inegociavel)"
+      no_collab_partners: "Criar lista de 10 perfis potenciais para abordar"
+      small_audience: "Focar em engajamento 1-a-1 (DMs, comentarios profundos)"
+
+  # ============================================================
+  # PHASE 5: PLANO DE ACAO 30 DIAS
+  # ============================================================
+  - id: plano_acao
+    name: "Phase 5 — Plano de Acao de 30 Dias"
+    agent: squad-conteudo-chief
+    duration: "10-15 min"
+    description: |
+      Content Lab Chief consolida tudo em um plano de acao de 30 dias com
+      milestones semanais, metricas a monitorar e criterios de ajuste.
+      Plano acionavel e concreto, semana a semana.
+    inputs:
+      - artifact: "diagnostico-crescimento-{profile}.md"
+      - artifact: "estrategia-crescimento-{profile}.md"
+      - artifact: "otimizacao-conteudo-{profile}.md"
+      - artifact: "plano-engajamento-{profile}.md"
+    outputs:
+      - artifact: "growth-plan-30d-{profile}.md"
+        description: "Plano de acao de 30 dias com milestones semanais"
+      - artifact: "growth-dashboard-{profile}.md"
+        description: "Template de dashboard para acompanhar metricas"
+
+    steps:
+      - week_1_foundation:
+          name: "Semana 1 — Fundacao"
+          description: "Otimizar perfil e estabelecer rotinas"
+          actions:
+            - "Atualizar bio com keywords e proposta de valor otimizada"
+            - "Organizar Highlights (5 categorias)"
+            - "Implementar rotina de engajamento (35 min/dia)"
+            - "Publicar 4-5 posts no mix de formatos otimizado"
+            - "Stories diarios com interacao (enquete, caixinha)"
+            - "Implementar SEO do Instagram (keywords em captions)"
+          milestone:
+            - "Bio otimizada"
+            - "Rotina de engajamento ativa"
+            - "4-5 posts publicados"
+          metrics_to_track:
+            - "Alcance medio por post"
+            - "Taxa de engajamento"
+            - "Visitas ao perfil"
+            - "Novos seguidores"
+
+      - week_2_momentum:
+          name: "Semana 2 — Momentum"
+          description: "Aumentar frequencia e testar formatos"
+          actions:
+            - "Manter rotina de engajamento"
+            - "Publicar 4-5 posts com foco em Reels (teste de hooks)"
+            - "Testar 2 horarios de publicacao diferentes"
+            - "Iniciar 1 serie de conteudo (se planejada)"
+            - "Fazer primeira Live ou collab post"
+            - "Analisar quais posts da Semana 1 performaram melhor"
+          milestone:
+            - "Identificar formato de melhor performance"
+            - "Horario otimizado confirmado"
+            - "Primeira colaboracao realizada"
+          metrics_to_track:
+            - "Comparar alcance S2 vs S1"
+            - "Watch-through rate dos Reels"
+            - "Salvamentos e compartilhamentos"
+            - "Crescimento de seguidores S2"
+
+      - week_3_optimization:
+          name: "Semana 3 — Otimizacao"
+          description: "Dobrar no que funciona, cortar o que nao funciona"
+          actions:
+            - "Dobrar formato de melhor performance (mais Reels se Reel ganha)"
+            - "Impulsionar 1-2 posts de alta performance (R$20-50)"
+            - "Criar conteudo baseado nas respostas da caixinha"
+            - "Ampliar colaboracoes (2a collab do mes)"
+            - "Ajustar horarios baseado em dados das semanas 1-2"
+            - "Stories: aumentar frequencia de interacao"
+          milestone:
+            - "Post impulsionado com ROI positivo"
+            - "Mix de formatos otimizado baseado em dados"
+            - "2 colaboracoes realizadas"
+          metrics_to_track:
+            - "ROI do impulsionamento"
+            - "Tendencia de crescimento (acelerando ou desacelerando)"
+            - "Taxa de retencao de novos seguidores"
+
+      - week_4_scale:
+          name: "Semana 4 — Escala & Retrospectiva"
+          description: "Escalar o que funciona e preparar proximo mes"
+          actions:
+            - "Manter tudo que funciona da semana 3"
+            - "Produzir conteudo 'viral candidate' (melhor hook + melhor formato)"
+            - "Retrospectiva: o que funcionou, o que nao, o que aprendeu"
+            - "Coletar metricas finais do mes"
+            - "Planejar ajustes para o proximo mes"
+            - "Celebrar resultado com a audiencia (se meta atingida)"
+          milestone:
+            - "Metricas finais do mes coletadas"
+            - "Retrospectiva documentada"
+            - "Aprendizados para proximo mes definidos"
+          metrics_to_track:
+            - "Comparacao metricas baseline vs final"
+            - "Crescimento total de seguidores no mes"
+            - "Engajamento medio do mes vs baseline"
+            - "Alcance total vs baseline"
+
+      - create_tracking_dashboard:
+          description: "Criar template de dashboard para acompanhar metricas"
+          format: |
+            ## Growth Dashboard — {Perfil}
+            **Periodo:** {data_inicio} a {data_fim}
+            **Baseline:** {metricas_baseline}
+
+            | Metrica | Baseline | S1 | S2 | S3 | S4 | Meta | Status |
+            |---------|----------|----|----|----|----|------|--------|
+            | Seguidores | X | ... | ... | ... | ... | +Y | |
+            | Eng. Rate | X% | ... | ... | ... | ... | X+0.5% | |
+            | Alcance/post | X | ... | ... | ... | ... | X+30% | |
+            | Saves/post | X | ... | ... | ... | ... | X+50% | |
+            | Shares/post | X | ... | ... | ... | ... | X+30% | |
+
+            ### O que funcionou:
+            1. ...
+
+            ### O que nao funcionou:
+            1. ...
+
+            ### Ajustes para proximo mes:
+            1. ...
+
+      - contingency_plan:
+          description: "Definir plano de contingencia se metas nao estao sendo atingidas"
+          triggers:
+            warning: "Metrica < 70% da meta na semana 2"
+            critical: "Metrica < 50% da meta na semana 3"
+          actions:
+            warning:
+              - "Revisar hooks dos Reels (sao fortes o suficiente?)"
+              - "Aumentar engajamento ativo (+15 min/dia)"
+              - "Buscar colaboracao com perfil maior"
+            critical:
+              - "Pivotar formato principal (se Reel nao funciona, testar Carrossel)"
+              - "Analisar concorrentes do nicho (o que eles estao fazendo diferente)"
+              - "Considerar impulsionamento de 3-5 posts (budget de teste)"
+              - "Revisar tom e temas (talvez nao esteja ressoando com a audiencia)"
+
+    checkpoint:
+      id: SC_GROWTH_005
+      name: "Plano de 30 Dias Pronto"
+      blocking: true
+      criteria:
+        - four_weeks_planned: "4 semanas com acoes detalhadas"
+        - milestones_defined: "Milestones semanais claros"
+        - metrics_trackable: "Metricas a monitorar definidas"
+        - dashboard_created: "Dashboard de acompanhamento criado"
+        - contingency_planned: "Plano de contingencia definido"
+        - targets_realistic: "Metas realistas baseadas no diagnostico"
+      on_fail:
+        action: "Simplificar plano para acoes essenciais"
+        max_retries: 1
+        escalation: "Entregar plano de 2 semanas detalhado + diretrizes para S3-S4"
+
+    error_handling:
+      plan_too_ambitious: "Reduzir acoes por semana mantendo as de maior impacto"
+      no_tracking_tools: "Usar metricas nativas do Instagram Insights"
+      user_overwhelmed: "Priorizar 3 acoes por semana (nao mais)"
+
+# ============================================================
+# QUALITY GATE FINAL
+# ============================================================
+quality_gate:
+  id: SC_GROWTH_QG
+  name: "Growth Plan Quality Gate"
+  blocking: true
+  criteria:
+    - diagnostic_complete: "Diagnostico de crescimento realizado com dados"
+    - strategy_actionable: "Estrategia com acoes concretas e priorizadas"
+    - content_optimized: "Otimizacoes de conteudo definidas"
+    - engagement_planned: "Plano de engajamento com rotina diaria"
+    - 30_day_plan: "Plano de 30 dias com 4 semanas detalhadas"
+    - metrics_defined: "Metricas baseline e metas definidas"
+    - dashboard_ready: "Dashboard de acompanhamento criado"
+    - contingency_exists: "Plano de contingencia definido"
+    - profile_correct: "Plano especifico para o perfil correto"
+    - organic_paid_synergy: "Sinergia organico x pago considerada"
+
+# ============================================================
+# GLOBAL ERROR HANDLING
+# ============================================================
+error_handling:
+  global:
+    timeout_per_phase: "25 min"
+    total_timeout: "120 min"
+    on_timeout: "Salvar progresso, entregar o que esta pronto"
+    on_crash: "Recuperar do ultimo checkpoint passado"
+    on_user_disconnect: "Salvar estado completo, resumir na proxima sessao"
+
+  escalation_chain:
+    level_1: "Agente responsavel pela fase tenta resolver"
+    level_2: "Content Lab Chief media entre agentes"
+    level_3: "Simplificar plano (focar em 3 acoes de maior impacto por semana)"
+    level_4: "Entregar diagnostico + top 5 acoes prioritarias sem plano detalhado"
+
+# ============================================================
+# OUTPUT
+# ============================================================
+output:
+  diagnostico: "squads/squad-conteudo/output/diagnostico-crescimento-{profile}.md"
+  estrategia: "squads/squad-conteudo/output/estrategia-crescimento-{profile}.md"
+  otimizacao: "squads/squad-conteudo/output/otimizacao-conteudo-{profile}.md"
+  engajamento: "squads/squad-conteudo/output/plano-engajamento-{profile}.md"
+  growth_plan: "squads/squad-conteudo/output/growth-plan-30d-{profile}.md"
+  dashboard: "squads/squad-conteudo/output/growth-dashboard-{profile}.md"

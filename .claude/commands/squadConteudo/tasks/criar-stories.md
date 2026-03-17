@@ -1,0 +1,1 @@
+Read squads/squad-conteudo/agents/rafael-kiso.md to load the Rafael Kiso agent, then read squads/squad-conteudo/data/squad-conteudo-kb.md for context, then read squads/squad-conteudo/tasks/criar-stories.md and execute the task following all instructions. Use interactive elicitation (questions) to collect context before generating Stories.
