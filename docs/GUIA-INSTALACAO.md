@@ -168,7 +168,54 @@ Algumas funcionalidades extras precisam de pacotes adicionais.
 
 ---
 
-## Passo 6: Abrir o CDROX
+## Passo 6: Configurar as chaves de API
+
+Algumas funcoes do CDROX precisam de chaves de acesso (APIs). Voce so precisa fazer isso uma vez.
+
+1. No terminal, certifique-se que esta dentro da pasta `cdrox`:
+   - **Windows:**
+     ```
+     cd %USERPROFILE%\Desktop\cdrox
+     ```
+   - **Mac:**
+     ```
+     cd ~/Desktop/cdrox
+     ```
+
+2. Crie o arquivo de configuracao copiando o modelo:
+   - **Windows:**
+     ```
+     copy .env.example .env
+     ```
+   - **Mac:**
+     ```
+     cp .env.example .env
+     ```
+
+3. Abra o arquivo `.env` para editar:
+   - **Windows:**
+     ```
+     notepad .env
+     ```
+   - **Mac:**
+     ```
+     nano .env
+     ```
+
+4. Preencha a chave do Gemini (o Ivan vai te passar pelo WhatsApp):
+   ```
+   GEMINI_API_KEY=cole-a-chave-aqui
+   ```
+
+5. Salve o arquivo:
+   - **Windows (Notepad):** Ctrl + S e feche
+   - **Mac (nano):** Ctrl + O, Enter, depois Ctrl + X
+
+> **IMPORTANTE:** O arquivo `.env` e pessoal e NAO vai pro GitHub. Se voce reinstalar o CDROX, vai precisar criar de novo.
+
+---
+
+## Passo 7: Abrir o CDROX
 
 Aqui e onde a magia acontece!
 
@@ -297,6 +344,9 @@ Quando o Ivan avisar que tem atualizacao:
 
 ### "git nao e reconhecido como comando"
 → Reinstale o Git (Passo 3) e **feche e abra o terminal depois**.
+
+### "GEMINI_API_KEY nao configurada" ou pede chave de API
+→ Voce esqueceu de criar o arquivo `.env`. Volte ao Passo 6.
 
 ### "Permission denied" ou "Acesso negado"
 → **Windows:** Abra o terminal como Administrador (clique direito → Executar como administrador)
